@@ -1,18 +1,31 @@
 # shell.nix
 {pkgs ? import <nixpkgs> {}}:
-pkgs.mkShell {
+pkgs.mkShell.override {stdenv = pkgs.clangStdenv;} {
+  nativeBuildInputs = with pkgs; [clang ninja gn pkg-config python3];
   buildInputs = with pkgs; [
-    cmake
-    pkg-config
+    fontconfig
+    freetype
+    harfbuzz
+    icu
+    libjpeg
+    libpng
+    libwebp
+    zlib
+    expat
     libGL
+    freeglut
+    libGLU
     libx11
     libxrandr
     libxinerama
     libxcursor
     libxi
+    skia
   ];
   LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
-    pkgs.libGL pkgs.libx11 pkgs.freeglut
+    pkgs.libGL
+    pkgs.libGLU
+    pkgs.libx11
+    pkgs.freeglut
   ];
 }
-
