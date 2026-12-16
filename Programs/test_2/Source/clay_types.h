@@ -958,6 +958,31 @@ typedef struct Clay__TransitionDataInternal
 } Clay__TransitionDataInternal;
 CLAY__ARRAY_DEFINE( Clay__TransitionDataInternal, Clay__TransitionDataInternalArray )
 
+// Data representing the current internal state of a scrolling element.
+typedef struct Clay_ScrollContainerData
+{
+    // Note: This is a pointer to the real internal scroll position, mutating it may cause a change in final layout.
+    // Intended for use with external functionality that modifies scroll position, such as scroll bars or auto scrolling.
+    Clay_Vector2 *scrollPosition;
+    // The bounding box of the scroll element.
+    Clay_Dimensions scrollContainerDimensions;
+    // The outer dimensions of the inner scroll container content, including the padding of the parent scroll container.
+    Clay_Dimensions contentDimensions;
+    // The config that was originally passed to the clip element.
+    Clay_ClipElementConfig config;
+    // Indicates whether an actual scroll container matched the provided ID or if the default struct was returned.
+    bool found;
+} Clay_ScrollContainerData;
+
+// Bounding box and other data for a specific UI element.
+typedef struct Clay_ElementData
+{
+    // The rectangle that encloses this UI element, with the position relative to the root of the layout.
+    Clay_BoundingBox boundingBox;
+    // Indicates whether an actual Element matched the provided ID or if the default struct was returned.
+    bool found;
+} Clay_ElementData;
+
 struct Clay_Context
 {
     int32_t              maxElementCount;
