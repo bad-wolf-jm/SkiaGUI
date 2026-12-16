@@ -1,9 +1,9 @@
 // Must be defined in one file, _before_ #include "clay.h"
 
+#include "clay.cpp"
 #include "clay.h"
-#include "clay.c"
-#include "layout.c"
-#include "render_terminal.c"
+#include "layout.cpp"
+#include "render_terminal.cpp"
 
 #include <windows.h>
 
@@ -34,8 +34,8 @@ int main()
 
     uint64_t   totalMemorySize = Clay_MinMemorySize();
     Clay_Arena arena           = Clay_CreateArenaWithCapacityAndMemory( totalMemorySize, malloc( totalMemorySize ) );
-    Clay_Initialize( arena, (Clay_Dimensions){ .width = (float)width * columnWidth, .height = (float)height * columnWidth },
-                     (Clay_ErrorHandler){ HandleClayErrors } );
+    Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width * columnWidth, .height = (float)height * columnWidth },
+                     Clay_ErrorHandler{ HandleClayErrors } );
     // Tell clay how to measure text
     Clay_SetMeasureTextFunction( Console_MeasureText, &columnWidth );
     ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();

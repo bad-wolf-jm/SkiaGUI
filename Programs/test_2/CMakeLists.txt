@@ -1,7 +1,7 @@
 
 
 add_executable(test_2
-    Source/main.c
+    Source/main.cpp
 )
 
 # target_include_directories(test_1 PUBLIC ../../ThirdParty/skia/src)

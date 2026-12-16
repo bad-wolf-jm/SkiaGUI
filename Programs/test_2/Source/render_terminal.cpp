@@ -30,7 +30,7 @@ static inline void Console_DrawRectangle( int x0, int y0, int width, int height,
     {
         for( int x = x0; x < width + x0; x++ )
         {
-            if( !Clay_PointIsInsideRect( (Clay_Vector2){ .x = x, .y = y }, scissorBox ) )
+            if( !Clay_PointIsInsideRect( Clay_Vector2{ .x = (float)x, .y = (float)y }, scissorBox ) )
             {
                 continue;
             }
@@ -106,11 +106,11 @@ void Clay_Terminal_Render( Clay_RenderCommandArray renderCommands, int width, in
     for( int j = 0; j < renderCommands.length; j++ )
     {
         Clay_RenderCommand *renderCommand = Clay_RenderCommandArray_Get( &renderCommands, j );
-        Clay_BoundingBox    boundingBox   = (Clay_BoundingBox){
-            .x      = (int)( ( renderCommand->boundingBox.x / columnWidth ) + 0.5 ),
-            .y      = (int)( ( renderCommand->boundingBox.y / columnWidth ) + 0.5 ),
-            .width  = (int)( ( renderCommand->boundingBox.width / columnWidth ) + 0.5 ),
-            .height = (int)( ( renderCommand->boundingBox.height / columnWidth ) + 0.5 ),
+        Clay_BoundingBox    boundingBox   = Clay_BoundingBox{
+            .x      = (float)( ( renderCommand->boundingBox.x / columnWidth ) + 0.5 ),
+            .y      = (float)( ( renderCommand->boundingBox.y / columnWidth ) + 0.5 ),
+            .width  = (float)( ( renderCommand->boundingBox.width / columnWidth ) + 0.5 ),
+            .height = (float)( ( renderCommand->boundingBox.height / columnWidth ) + 0.5 ),
         };
         switch( renderCommand->commandType )
         {
@@ -140,7 +140,7 @@ void Clay_Terminal_Render( Clay_RenderCommandArray renderCommands, int width, in
                 {
                     break;
                 }
-                if( !Clay_PointIsInsideRect( (Clay_Vector2){ .x = cursorX, .y = cursorY }, scissorBox ) )
+                if( !Clay_PointIsInsideRect( Clay_Vector2{ .x = (float)cursorX, .y = (float)cursorY }, scissorBox ) )
                 {
                     continue;
                 }
