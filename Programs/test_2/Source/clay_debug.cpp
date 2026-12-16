@@ -65,6 +65,43 @@ Clay__DebugElementConfigTypeLabelConfig Clay__DebugGetElementConfigTypeLabel( Cl
     return CLAY__INIT( Clay__DebugElementConfigTypeLabelConfig ){ CLAY_STRING( "Error" ), { 0, 0, 0, 255 } };
 }
 
+Clay_String Clay__IntToString( int32_t integer )
+{
+    if( integer == 0 )
+    {
+        return CLAY__INIT( Clay_String ){ .length = 1, .chars = "0" };
+    }
+    Clay_Context *context = Clay_GetCurrentContext();
+    char         *chars   = (char *)( context->dynamicStringData.internalArray + context->dynamicStringData.length );
+    int32_t       length  = 0;
+    int32_t       sign    = integer;
+
+    if( integer < 0 )
+    {
+        integer = -integer;
+    }
+    while( integer > 0 )
+    {
+        chars[length++] = (char)( integer % 10 + '0' );
+        integer /= 10;
+    }
+
+    if( sign < 0 )
+    {
+        chars[length++] = '-';
+    }
+
+    // Reverse the string to get the correct order
+    for( int32_t j = 0, k = length - 1; j < k; j++, k-- )
+    {
+        char temp = chars[j];
+        chars[j]  = chars[k];
+        chars[k]  = temp;
+    }
+    context->dynamicStringData.length += length;
+    return CLAY__INIT( Clay_String ){ .length = length, .chars = chars };
+}
+
 void Clay__RenderElementConfigTypeLabel( Clay_String label, Clay_Color color, bool offscreen )
 {
     Clay_Color backgroundColor = color;
