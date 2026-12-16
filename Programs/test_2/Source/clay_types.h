@@ -3,6 +3,15 @@
 #include "clay_macros.h"
 #include <cstdint>
 
+// Clay_Arena is a memory arena structure that is used by clay to manage its internal allocations.
+// Rather than creating it by hand, it's easier to use Clay_CreateArenaWithCapacityAndMemory()
+typedef struct Clay_Arena
+{
+    uintptr_t nextAllocation;
+    size_t    capacity;
+    char     *memory;
+} Clay_Arena;
+
 typedef struct Clay_BoundingBox
 {
     float x, y, width, height;
@@ -18,6 +27,273 @@ typedef struct Clay_Vector2
     float x, y;
 } Clay_Vector2;
 
+// Internally clay conventionally represents colors as 0-255, but interpretation is up to the renderer.
+typedef struct Clay_Color
+{
+    float r, g, b, a;
+} Clay_Color;
+
+// Note: Clay_String is not guaranteed to be null terminated. It may be if created from a literal C string,
+// but it is also used to represent slices.
+typedef struct Clay_String
+{
+    // Set this boolean to true if the char* data underlying this string will live for the entire lifetime of the program.
+    // This will automatically be set for strings created with CLAY_STRING, as the macro requires a string literal.
+    bool    isStaticallyAllocated;
+    int32_t length;
+    // The underlying character memory. Note: this will not be copied and will not extend the lifetime of the underlying memory.
+    const char *chars;
+} Clay_String;
+
+// Clay_StringSlice is used to represent non owning string slices, and includes
+// a baseChars field which points to the string this slice is derived from.
+typedef struct Clay_StringSlice
+{
+    int32_t     length;
+    const char *chars;
+    const char *baseChars; // The source string / char* that this slice was derived from
+} Clay_StringSlice;
+
+typedef struct
+{
+    Clay_String baseMessage;
+    Clay_String dynamicMessage;
+} Clay__Warning;
+
+typedef struct
+{
+    int32_t        capacity;
+    int32_t        length;
+    Clay__Warning *internalArray;
+} Clay__WarningArray;
+
+Clay__WarningArray Clay__WarningArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
+Clay__Warning     *Clay__WarningArray_Add( Clay__WarningArray *array, Clay__Warning item );
+void              *Clay__Array_Allocate_Arena( int32_t capacity, uint32_t itemSize, Clay_Arena *arena );
+bool               Clay__Array_RangeCheck( int32_t index, int32_t length );
+bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacity );
+
+CLAY__ARRAY_DEFINE( bool, Clay__boolArray )
+CLAY__ARRAY_DEFINE( int32_t, Clay__int32_tArray )
+CLAY__ARRAY_DEFINE( char, Clay__charArray )
+
+// Primarily created via the CLAY_ID(), CLAY_IDI(), CLAY_ID_LOCAL() and CLAY_IDI_LOCAL() macros.
+// Represents a hashed string ID used for identifying and finding specific clay UI elements, required
+// by functions such as Clay_PointerOver() and Clay_GetElementData().
+typedef struct Clay_ElementId
+{
+    uint32_t    id;     // The resulting hash generated from the other fields.
+    uint32_t    offset; // A numerical offset applied after computing the hash from stringId.
+    uint32_t    baseId; // A base hash value to start from, for example the parent element ID is used when calculating CLAY_ID_LOCAL().
+    Clay_String stringId; // The string id to hash.
+} Clay_ElementId;
+
+// A sized array of Clay_ElementId.
+typedef struct
+{
+    int32_t         capacity;
+    int32_t         length;
+    Clay_ElementId *internalArray;
+} Clay_ElementIdArray;
+CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_ElementId, Clay_ElementIdArray )
+CLAY__ARRAY_DEFINE( Clay_String, Clay__StringArray )
+
+// Used by renderers to determine specific handling for each render command.
+typedef enum : std::uint8_t
+{
+    // This command type should be skipped.
+    CLAY_RENDER_COMMAND_TYPE_NONE,
+    // The renderer should draw a solid color rectangle.
+    CLAY_RENDER_COMMAND_TYPE_RECTANGLE,
+    // The renderer should draw a colored border inset into the bounding box.
+    CLAY_RENDER_COMMAND_TYPE_BORDER,
+    // The renderer should draw text.
+    CLAY_RENDER_COMMAND_TYPE_TEXT,
+    // The renderer should draw an image.
+    CLAY_RENDER_COMMAND_TYPE_IMAGE,
+    // The renderer should begin clipping all future draw commands, only rendering content that falls within the provided
+    // boundingBox.
+    CLAY_RENDER_COMMAND_TYPE_SCISSOR_START,
+    // The renderer should finish any previously active clipping, and begin rendering elements in full again.
+    CLAY_RENDER_COMMAND_TYPE_SCISSOR_END,
+    // The renderer should begin performing a "color overlay" on all subsequent render commands until disabled again.
+    CLAY_RENDER_COMMAND_TYPE_OVERLAY_COLOR_START,
+    // The renderer should disable any previously active "color overlay" and render elements with their standard colors again.
+    CLAY_RENDER_COMMAND_TYPE_OVERLAY_COLOR_END,
+    // The renderer should provide a custom implementation for handling this render command based on its .customData
+    CLAY_RENDER_COMMAND_TYPE_CUSTOM,
+} Clay_RenderCommandType;
+
+typedef struct Clay_TextRenderData
+{
+    // A string slice containing the text to be rendered.
+    // Note: this is not guaranteed to be null terminated.
+    Clay_StringSlice stringContents;
+    // Conventionally represented as 0-255 for each channel, but interpretation is up to the renderer.
+    Clay_Color textColor;
+    // An integer representing the font to use to render this text, transparently passed through from the text declaration.
+    uint16_t fontId;
+    uint16_t fontSize;
+    // Specifies the extra whitespace gap in pixels between each character.
+    uint16_t letterSpacing;
+    // The height of the bounding box for this line of text.
+    uint16_t lineHeight;
+} Clay_TextRenderData;
+
+// Controls the "radius", or corner rounding of elements, including rectangles, borders and images.
+// The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
+typedef struct Clay_CornerRadius
+{
+    float topLeft;
+    float topRight;
+    float bottomLeft;
+    float bottomRight;
+} Clay_CornerRadius;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_RECTANGLE
+typedef struct Clay_RectangleRenderData
+{
+    // The solid background color to fill this rectangle with. Conventionally represented as 0-255 for each channel, but
+    // interpretation is up to the renderer.
+    Clay_Color backgroundColor;
+    // Controls the "radius", or corner rounding of elements, including rectangles, borders and images.
+    // The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
+    Clay_CornerRadius cornerRadius;
+} Clay_RectangleRenderData;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_IMAGE
+typedef struct Clay_ImageRenderData
+{
+    // The tint color for this image. Note that the default value is 0,0,0,0 and should likely be interpreted
+    // as "untinted".
+    // Conventionally represented as 0-255 for each channel, but interpretation is up to the renderer.
+    Clay_Color backgroundColor;
+    // Controls the "radius", or corner rounding of this image.
+    // The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
+    Clay_CornerRadius cornerRadius;
+    // A pointer transparently passed through from the original element definition, typically used to represent image data.
+    void *imageData;
+} Clay_ImageRenderData;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_CUSTOM
+typedef struct Clay_CustomRenderData
+{
+    // Passed through from .backgroundColor in the original element declaration.
+    // Conventionally represented as 0-255 for each channel, but interpretation is up to the renderer.
+    Clay_Color backgroundColor;
+    // Controls the "radius", or corner rounding of this custom element.
+    // The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
+    Clay_CornerRadius cornerRadius;
+    // A pointer transparently passed through from the original element definition.
+    void *customData;
+} Clay_CustomRenderData;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_SCISSOR_START || commandType ==
+// CLAY_RENDER_COMMAND_TYPE_SCISSOR_END
+typedef struct Clay_ClipRenderData
+{
+    bool horizontal;
+    bool vertical;
+} Clay_ClipRenderData;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_OVERLAY_COLOR_START || commandType ==
+// CLAY_RENDER_COMMAND_TYPE_OVERLAY_COLOR_END
+typedef struct Clay_OverlayColorRenderData
+{
+    Clay_Color color;
+} Clay_OverlayColorRenderData;
+
+// Controls the widths of individual element borders.
+typedef struct Clay_BorderWidth
+{
+    uint16_t left;
+    uint16_t right;
+    uint16_t top;
+    uint16_t bottom;
+    // Creates borders between each child element, depending on the .layoutDirection.
+    // e.g. for LEFT_TO_RIGHT, borders will be vertical lines, and for TOP_TO_BOTTOM borders will be horizontal lines.
+    // .betweenChildren borders will result in individual RECTANGLE render commands being generated.
+    uint16_t betweenChildren;
+} Clay_BorderWidth;
+
+// Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_BORDER
+typedef struct Clay_BorderRenderData
+{
+    // Controls a shared color for all this element's borders.
+    // Conventionally represented as 0-255 for each channel, but interpretation is up to the renderer.
+    Clay_Color color;
+    // Specifies the "radius", or corner rounding of this border element.
+    // The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
+    Clay_CornerRadius cornerRadius;
+    // Controls individual border side widths.
+    Clay_BorderWidth width;
+} Clay_BorderRenderData;
+
+// A struct union containing data specific to this command's .commandType
+typedef union Clay_RenderData
+{
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_RECTANGLE
+    Clay_RectangleRenderData rectangle;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_TEXT
+    Clay_TextRenderData text;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_IMAGE
+    Clay_ImageRenderData image;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_CUSTOM
+    Clay_CustomRenderData custom;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_BORDER
+    Clay_BorderRenderData border;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_SCISSOR_START|END
+    Clay_ClipRenderData clip;
+    // Render command data when commandType == CLAY_RENDER_COMMAND_TYPE_OVERLAY_COLOR_START|END
+    Clay_OverlayColorRenderData overlayColor;
+} Clay_RenderData;
+
+typedef struct Clay_RenderCommand
+{
+    // A rectangular box that fully encloses this UI element, with the position relative to the root of the layout.
+    Clay_BoundingBox boundingBox;
+    // A struct union containing data specific to this command's commandType.
+    Clay_RenderData renderData;
+    // A pointer transparently passed through from the original element declaration.
+    void *userData;
+    // The id of this element, transparently passed through from the original element declaration.
+    uint32_t id;
+    // The z order required for drawing this command correctly.
+    // Note: the render command array is already sorted in ascending order, and will produce correct results if drawn in naive
+    // order. This field is intended for use in batching renderers for improved performance.
+    int16_t zIndex;
+    // Specifies how to handle rendering of this command.
+    // CLAY_RENDER_COMMAND_TYPE_RECTANGLE - The renderer should draw a solid color rectangle.
+    // CLAY_RENDER_COMMAND_TYPE_BORDER - The renderer should draw a colored border inset into the bounding box.
+    // CLAY_RENDER_COMMAND_TYPE_TEXT - The renderer should draw text.
+    // CLAY_RENDER_COMMAND_TYPE_IMAGE - The renderer should draw an image.
+    // CLAY_RENDER_COMMAND_TYPE_SCISSOR_START - The renderer should begin clipping all future draw commands, only rendering content
+    // that falls within the provided boundingBox. CLAY_RENDER_COMMAND_TYPE_SCISSOR_END - The renderer should finish any previously
+    // active clipping, and begin rendering elements in full again. CLAY_RENDER_COMMAND_TYPE_CUSTOM - The renderer should provide a
+    // custom implementation for handling this render command based on its .customData
+    Clay_RenderCommandType commandType;
+} Clay_RenderCommand;
+
+// A sized array of render commands.
+typedef struct Clay_RenderCommandArray
+{
+    // The underlying max capacity of the array, not necessarily all initialized.
+    int32_t capacity;
+    // The number of initialized elements in this array. Used for loops and iteration.
+    int32_t length;
+    // A pointer to the first element in the internal array.
+    Clay_RenderCommand *internalArray;
+} Clay_RenderCommandArray;
+
+CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_RenderCommand, Clay_RenderCommandArray )
+
+typedef struct
+{
+    Clay_Dimensions dimensions;
+    Clay_String     line;
+} Clay__WrappedTextLine;
+CLAY__ARRAY_DEFINE( Clay__WrappedTextLine, Clay__WrappedTextLineArray )
+
 // Controls the minimum and maximum size in pixels that this element is allowed to grow or shrink to,
 // overriding sizing types such as FIT or GROW.
 typedef struct Clay_SizingMinMax
@@ -27,7 +303,8 @@ typedef struct Clay_SizingMinMax
 } Clay_SizingMinMax;
 
 // Controls how the element takes up space inside its parent container.
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (default) Wraps tightly to the size of the element's contents.
     CLAY__SIZING_TYPE_FIT,
     // Expands along this axis to fill available space in the parent element, sharing it with other GROW elements.
@@ -71,7 +348,8 @@ typedef struct Clay_Padding
 CLAY__WRAPPER_STRUCT( Clay_Padding );
 
 // Controls the direction in which child elements will be automatically laid out.
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (Default) Lays out child elements from left to right with increasing x.
     CLAY_LEFT_TO_RIGHT,
     // Lays out child elements from top to bottom with increasing y.
@@ -79,7 +357,8 @@ typedef CLAY_PACKED_ENUM{
 } Clay_LayoutDirection;
 
 // Controls the alignment along the x axis (horizontal) of child elements.
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (Default) Aligns child elements to the left hand side of this element, offset by padding.width.left
     CLAY_ALIGN_X_LEFT,
     // Aligns child elements to the right hand side of this element, offset by padding.width.right
@@ -89,7 +368,8 @@ typedef CLAY_PACKED_ENUM{
 } Clay_LayoutAlignmentX;
 
 // Controls the alignment along the y axis (vertical) of child elements.
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (Default) Aligns child elements to the top of this element, offset by padding.width.top
     CLAY_ALIGN_Y_TOP,
     // Aligns child elements to the bottom of this element, offset by padding.width.bottom
@@ -117,22 +397,6 @@ typedef struct Clay_LayoutConfig
 } Clay_LayoutConfig;
 CLAY__WRAPPER_STRUCT( Clay_LayoutConfig );
 
-// Internally clay conventionally represents colors as 0-255, but interpretation is up to the renderer.
-typedef struct Clay_Color
-{
-    float r, g, b, a;
-} Clay_Color;
-
-// Controls the "radius", or corner rounding of elements, including rectangles, borders and images.
-// The rounding is determined by drawing a circle inset into the element corner by (radius, radius) pixels.
-typedef struct Clay_CornerRadius
-{
-    float topLeft;
-    float topRight;
-    float bottomLeft;
-    float bottomRight;
-} Clay_CornerRadius;
-
 // Controls various settings related to aspect ratio scaling element.
 typedef struct Clay_AspectRatioElementConfig
 {
@@ -151,10 +415,17 @@ CLAY__WRAPPER_STRUCT( Clay_ImageElementConfig );
 
 // Controls where a floating element is offset relative to its parent element.
 // Note: see https://github.com/user-attachments/assets/b8c6dfaa-c1b1-41a4-be55-013473e4a6ce for a visual explanation.
-typedef CLAY_PACKED_ENUM{
-    CLAY_ATTACH_POINT_LEFT_TOP,   CLAY_ATTACH_POINT_LEFT_CENTER,   CLAY_ATTACH_POINT_LEFT_BOTTOM,
-    CLAY_ATTACH_POINT_CENTER_TOP, CLAY_ATTACH_POINT_CENTER_CENTER, CLAY_ATTACH_POINT_CENTER_BOTTOM,
-    CLAY_ATTACH_POINT_RIGHT_TOP,  CLAY_ATTACH_POINT_RIGHT_CENTER,  CLAY_ATTACH_POINT_RIGHT_BOTTOM,
+typedef enum : std::uint8_t
+{
+    CLAY_ATTACH_POINT_LEFT_TOP,
+    CLAY_ATTACH_POINT_LEFT_CENTER,
+    CLAY_ATTACH_POINT_LEFT_BOTTOM,
+    CLAY_ATTACH_POINT_CENTER_TOP,
+    CLAY_ATTACH_POINT_CENTER_CENTER,
+    CLAY_ATTACH_POINT_CENTER_BOTTOM,
+    CLAY_ATTACH_POINT_RIGHT_TOP,
+    CLAY_ATTACH_POINT_RIGHT_CENTER,
+    CLAY_ATTACH_POINT_RIGHT_BOTTOM,
 } Clay_FloatingAttachPointType;
 
 // Controls where a floating element is offset relative to its parent element.
@@ -165,7 +436,8 @@ typedef struct Clay_FloatingAttachPoints
 } Clay_FloatingAttachPoints;
 
 // Controls how mouse pointer events like hover and click are captured or passed through to elements underneath a floating element.
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (default) "Capture" the pointer event and don't allow events like hover and click to pass through to elements underneath.
     CLAY_POINTER_CAPTURE_MODE_CAPTURE,
     //    CLAY_POINTER_CAPTURE_MODE_PARENT, TODO pass pointer through to attached parent
@@ -174,7 +446,8 @@ typedef CLAY_PACKED_ENUM{
 } Clay_PointerCaptureMode;
 
 // Controls which element a floating element is "attached" to (i.e. relative offset from).
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     // (default) Disables floating for this element.
     CLAY_ATTACH_TO_NONE,
     // Attaches this floating element to its parent, positioned based on the .attachPoints and .offset fields.
@@ -188,10 +461,12 @@ typedef CLAY_PACKED_ENUM{
 } Clay_FloatingAttachToElement;
 
 // Controls whether or not a floating element is clipped to the same clipping rectangle as the element it's attached to.
-typedef CLAY_PACKED_ENUM{ // (default) - The floating element does not inherit clipping.
-                          CLAY_CLIP_TO_NONE,
-                          // The floating element is clipped to the same clipping rectangle as the element it's attached to.
-                          CLAY_CLIP_TO_ATTACHED_PARENT } Clay_FloatingClipToElement;
+typedef enum : std::uint8_t
+{ // (default) - The floating element does not inherit clipping.
+    CLAY_CLIP_TO_NONE,
+    // The floating element is clipped to the same clipping rectangle as the element it's attached to.
+    CLAY_CLIP_TO_ATTACHED_PARENT
+} Clay_FloatingClipToElement;
 
 // Controls various settings related to "floating" elements, which are elements that "float" above other elements, potentially
 // overlapping their boundaries, and not affecting the layout of sibling or parent elements.
@@ -252,19 +527,6 @@ typedef struct Clay_ClipElementConfig
 } Clay_ClipElementConfig;
 CLAY__WRAPPER_STRUCT( Clay_ClipElementConfig );
 
-// Controls the widths of individual element borders.
-typedef struct Clay_BorderWidth
-{
-    uint16_t left;
-    uint16_t right;
-    uint16_t top;
-    uint16_t bottom;
-    // Creates borders between each child element, depending on the .layoutDirection.
-    // e.g. for LEFT_TO_RIGHT, borders will be vertical lines, and for TOP_TO_BOTTOM borders will be horizontal lines.
-    // .betweenChildren borders will result in individual RECTANGLE render commands being generated.
-    uint16_t betweenChildren;
-} Clay_BorderWidth;
-
 // Controls settings related to element borders.
 typedef struct Clay_BorderElementConfig
 {
@@ -321,22 +583,26 @@ typedef struct
     Clay_TransitionProperty properties;
 } Clay_TransitionCallbackArguments;
 
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     CLAY_TRANSITION_ENTER_SKIP_ON_FIRST_PARENT_FRAME,
     CLAY_TRANSITION_ENTER_TRIGGER_ON_FIRST_PARENT_FRAME,
 } Clay_TransitionEnterTriggerType;
 
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     CLAY_TRANSITION_EXIT_SKIP_WHEN_PARENT_EXITS,
     CLAY_TRANSITION_EXIT_TRIGGER_WHEN_PARENT_EXITS,
 } Clay_TransitionExitTriggerType;
 
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     CLAY_TRANSITION_DISABLE_INTERACTIONS_WHILE_TRANSITIONING_POSITION,
     CLAY_TRANSITION_ALLOW_INTERACTIONS_WHILE_TRANSITIONING_POSITION,
 } Clay_TransitionInteractionHandlingType;
 
-typedef CLAY_PACKED_ENUM{
+typedef enum : std::uint8_t
+{
     CLAY_EXIT_TRANSITION_ORDERING_UNDERNEATH_SIBLINGS,
     CLAY_EXIT_TRANSITION_ORDERING_NATURAL_ORDER,
     CLAY_EXIT_TRANSITION_ORDERING_ABOVE_SIBLINGS,
@@ -407,3 +673,343 @@ typedef struct Clay_ElementDeclaration
     void *userData;
 } Clay_ElementDeclaration;
 CLAY__WRAPPER_STRUCT( Clay_ElementDeclaration );
+
+// Controls how text "wraps", that is how it is broken into multiple lines when there is insufficient horizontal space.
+typedef enum : std::uint8_t
+{
+    // (default) breaks on whitespace characters.
+    CLAY_TEXT_WRAP_WORDS,
+    // Don't break on space characters, only on newlines.
+    CLAY_TEXT_WRAP_NEWLINES,
+    // Disable text wrapping entirely.
+    CLAY_TEXT_WRAP_NONE,
+} Clay_TextElementConfigWrapMode;
+
+// Controls how wrapped lines of text are horizontally aligned within the outer text bounding box.
+typedef enum : std::uint8_t
+{
+    // (default) Horizontally aligns wrapped lines of text to the left hand side of their bounding box.
+    CLAY_TEXT_ALIGN_LEFT,
+    // Horizontally aligns wrapped lines of text to the center of their bounding box.
+    CLAY_TEXT_ALIGN_CENTER,
+    // Horizontally aligns wrapped lines of text to the right hand side of their bounding box.
+    CLAY_TEXT_ALIGN_RIGHT,
+} Clay_TextAlignment;
+
+// Controls various functionality related to text elements.
+typedef struct Clay_TextElementConfig
+{
+    // A pointer that will be transparently passed through to the resulting render command.
+    void *userData;
+    // The RGBA color of the font to render, conventionally specified as 0-255.
+    Clay_Color textColor;
+    // An integer transparently passed to Clay_MeasureText to identify the font to use.
+    // The debug view will pass fontId = 0 for its internal text.
+    uint16_t fontId;
+    // Controls the size of the font. Handled by the function provided to Clay_MeasureText.
+    uint16_t fontSize;
+    // Controls extra horizontal spacing between characters. Handled by the function provided to Clay_MeasureText.
+    uint16_t letterSpacing;
+    // Controls additional vertical space between wrapped lines of text.
+    uint16_t lineHeight;
+    // Controls how text "wraps", that is how it is broken into multiple lines when there is insufficient horizontal space.
+    // CLAY_TEXT_WRAP_WORDS (default) breaks on whitespace characters.
+    // CLAY_TEXT_WRAP_NEWLINES doesn't break on space characters, only on newlines.
+    // CLAY_TEXT_WRAP_NONE disables wrapping entirely.
+    Clay_TextElementConfigWrapMode wrapMode;
+    // Controls how wrapped lines of text are horizontally aligned within the outer text bounding box.
+    // CLAY_TEXT_ALIGN_LEFT (default) - Horizontally aligns wrapped lines of text to the left hand side of their bounding box.
+    // CLAY_TEXT_ALIGN_CENTER - Horizontally aligns wrapped lines of text to the center of their bounding box.
+    // CLAY_TEXT_ALIGN_RIGHT - Horizontally aligns wrapped lines of text to the right hand side of their bounding box.
+    Clay_TextAlignment textAlignment;
+} Clay_TextElementConfig;
+
+CLAY__WRAPPER_STRUCT( Clay_TextElementConfig );
+
+typedef struct
+{
+    int32_t *elements;
+    uint16_t length;
+} Clay__LayoutElementChildren;
+
+typedef struct
+{
+    Clay_String                     text;
+    Clay_Dimensions                 preferredDimensions;
+    Clay__WrappedTextLineArraySlice wrappedLines;
+} Clay__TextElementData;
+
+typedef struct Clay_LayoutElement
+{
+    Clay__LayoutElementChildren children;
+    Clay_Dimensions             dimensions;
+    Clay_Dimensions             minDimensions;
+    union
+    {
+        Clay_ElementDeclaration config;
+        struct
+        {
+            Clay_TextElementConfig textConfig;
+            Clay__TextElementData  textElementData;
+        };
+    };
+    uint32_t id;
+    uint16_t floatingChildrenCount;
+    bool     isTextElement;
+    // True if the element is currently in an exit transition, and is "synthetic"
+    // i.e. data was retained from previous frames
+    bool exiting;
+} Clay_LayoutElement;
+CLAY__ARRAY_DEFINE( Clay_LayoutElement, Clay_LayoutElementArray )
+
+typedef struct
+{
+    Clay_LayoutElement *layoutElement;
+    Clay_Vector2        position;
+    Clay_Vector2        nextChildOffset;
+    bool                parentMovedThisFramed; // Used to relativise transitions
+} Clay__LayoutElementTreeNode;
+CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeNode, Clay__LayoutElementTreeNodeArray )
+
+typedef struct
+{
+    int32_t      layoutElementIndex;
+    uint32_t     parentId;      // This can be zero in the case of the root layout tree
+    uint32_t     clipElementId; // This can be zero if there is no clip element
+    int16_t      zIndex;
+    Clay_Vector2 pointerOffset; // Only used when scroll containers are managed externally
+} Clay__LayoutElementTreeRoot;
+CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeRoot, Clay__LayoutElementTreeRootArray )
+
+// Represents the type of error clay encountered while computing layout.
+typedef enum : std::uint8_t
+{
+    // A text measurement function wasn't provided using Clay_SetMeasureTextFunction(), or the provided function was null.
+    CLAY_ERROR_TYPE_TEXT_MEASUREMENT_FUNCTION_NOT_PROVIDED,
+    // Clay attempted to allocate its internal data structures but ran out of space.
+    // The arena passed to Clay_Initialize was created with a capacity smaller than that required by Clay_MinMemorySize().
+    CLAY_ERROR_TYPE_ARENA_CAPACITY_EXCEEDED,
+    // Clay ran out of capacity in its internal array for storing elements. This limit can be increased with
+    // Clay_SetMaxElementCount().
+    CLAY_ERROR_TYPE_ELEMENTS_CAPACITY_EXCEEDED,
+    // Clay ran out of capacity in its internal array for storing elements. This limit can be increased with
+    // Clay_SetMaxMeasureTextCacheWordCount().
+    CLAY_ERROR_TYPE_TEXT_MEASUREMENT_CAPACITY_EXCEEDED,
+    // Two elements were declared with exactly the same ID within one layout.
+    CLAY_ERROR_TYPE_DUPLICATE_ID,
+    // A floating element was declared using CLAY_ATTACH_TO_ELEMENT_ID and either an invalid .parentId was provided or no element
+    // with the provided .parentId was found.
+    CLAY_ERROR_TYPE_FLOATING_CONTAINER_PARENT_NOT_FOUND,
+    // An element was declared that using CLAY_SIZING_PERCENT but the percentage value was over 1. Percentage values are expected
+    // to be in the 0-1 range.
+    CLAY_ERROR_TYPE_PERCENTAGE_OVER_1,
+    // Clay encountered an internal error. It would be wonderful if you could report this so we can fix it!
+    CLAY_ERROR_TYPE_INTERNAL_ERROR,
+    // Clay__OpenElement was called more times than Clay__CloseElement, so there were still remaining open elements when the layout
+    // ended.
+    CLAY_ERROR_TYPE_UNBALANCED_OPEN_CLOSE,
+    CLAY_ERROR_TYPE_HASH_MAP_CAPACITY_EXCEEDED
+} Clay_ErrorType;
+
+// Data to identify the error that clay has encountered.
+typedef struct Clay_ErrorData
+{
+    // Represents the type of error clay encountered while computing layout.
+    // CLAY_ERROR_TYPE_TEXT_MEASUREMENT_FUNCTION_NOT_PROVIDED - A text measurement function wasn't provided using
+    // Clay_SetMeasureTextFunction(), or the provided function was null. CLAY_ERROR_TYPE_ARENA_CAPACITY_EXCEEDED - Clay attempted
+    // to allocate its internal data structures but ran out of space. The arena passed to Clay_Initialize was created with a
+    // capacity smaller than that required by Clay_MinMemorySize(). CLAY_ERROR_TYPE_ELEMENTS_CAPACITY_EXCEEDED - Clay ran out of
+    // capacity in its internal array for storing elements. This limit can be increased with Clay_SetMaxElementCount().
+    // CLAY_ERROR_TYPE_TEXT_MEASUREMENT_CAPACITY_EXCEEDED - Clay ran out of capacity in its internal array for storing elements.
+    // This limit can be increased with Clay_SetMaxMeasureTextCacheWordCount(). CLAY_ERROR_TYPE_DUPLICATE_ID - Two elements were
+    // declared with exactly the same ID within one layout. CLAY_ERROR_TYPE_FLOATING_CONTAINER_PARENT_NOT_FOUND - A floating
+    // element was declared using CLAY_ATTACH_TO_ELEMENT_ID and either an invalid .parentId was provided or no element with the
+    // provided .parentId was found. CLAY_ERROR_TYPE_PERCENTAGE_OVER_1 - An element was declared that using CLAY_SIZING_PERCENT but
+    // the percentage value was over 1. Percentage values are expected to be in the 0-1 range. CLAY_ERROR_TYPE_INTERNAL_ERROR -
+    // Clay encountered an internal error. It would be wonderful if you could report this so we can fix it!
+    // CLAY_ERROR_TYPE_UNBALANCED_OPEN_CLOSE - Clay__OpenElement was called more times than Clay__CloseElement, so there were still
+    // remaining open elements when the layout ended. CLAY_ERROR_TYPE_HASH_MAP_CAPACITY_EXCEEDED - Clay ran out of capacity in its
+    // internal hash map for storing element IDs -> elements. This limit can be increased with Clay_SetMaxElementCount().
+    Clay_ErrorType errorType;
+    // A string containing human-readable error text that explains the error in more detail.
+    Clay_String errorText;
+    // A transparent pointer passed through from when the error handler was first provided.
+    void *userData;
+} Clay_ErrorData;
+
+// A wrapper struct around Clay's error handler function.
+typedef struct
+{
+    // A user provided function to call when Clay encounters an error during layout.
+    void ( *errorHandlerFunction )( Clay_ErrorData errorText );
+    // A pointer that will be transparently passed through to the error handler when it is called.
+    void *userData;
+} Clay_ErrorHandler;
+
+typedef struct
+{
+    bool maxElementsExceeded;
+    bool maxRenderCommandsExceeded;
+    bool maxTextMeasureCacheExceeded;
+    bool textMeasurementFunctionNotSet;
+    bool hashMapCapacityExceeded;
+} Clay_BooleanWarnings;
+
+// Represents the current state of interaction with clay this frame.
+typedef enum : std::uint8_t
+{
+    // A left mouse click, or touch occurred this frame.
+    CLAY_POINTER_DATA_PRESSED_THIS_FRAME,
+    // The left mouse button click or touch happened at some point in the past, and is still currently held down this frame.
+    CLAY_POINTER_DATA_PRESSED,
+    // The left mouse button click or touch was released this frame.
+    CLAY_POINTER_DATA_RELEASED_THIS_FRAME,
+    // The left mouse button click or touch is not currently down / was released at some point in the past.
+    CLAY_POINTER_DATA_RELEASED,
+} Clay_PointerDataInteractionState;
+
+// Information on the current state of pointer interactions this frame.
+typedef struct Clay_PointerData
+{
+    // The position of the mouse / touch / pointer relative to the root of the layout.
+    Clay_Vector2 position;
+    // Represents the current state of interaction with clay this frame.
+    // CLAY_POINTER_DATA_PRESSED_THIS_FRAME - A left mouse click, or touch occurred this frame.
+    // CLAY_POINTER_DATA_PRESSED - The left mouse button click or touch happened at some point in the past, and is still currently
+    // held down this frame. CLAY_POINTER_DATA_RELEASED_THIS_FRAME - The left mouse button click or touch was released this frame.
+    // CLAY_POINTER_DATA_RELEASED - The left mouse button click or touch is not currently down / was released at some point in the
+    // past.
+    Clay_PointerDataInteractionState state;
+} Clay_PointerData;
+
+typedef struct
+{ // todo get this struct into a single cache line
+    Clay_BoundingBox    boundingBox;
+    Clay_ElementId      elementId;
+    Clay_LayoutElement *layoutElement;
+    void ( *onHoverFunction )( Clay_ElementId elementId, Clay_PointerData pointerInfo, void *userData );
+    void    *hoverFunctionUserData;
+    int32_t  nextIndex;
+    uint32_t generation;
+    bool     appearedThisFrame;
+    struct
+    {
+        bool collision;
+        bool collapsed;
+    } debugData;
+} Clay_LayoutElementHashMapItem;
+CLAY__ARRAY_DEFINE( Clay_LayoutElementHashMapItem, Clay__LayoutElementHashMapItemArray )
+
+typedef struct
+{
+    int32_t startOffset;
+    int32_t length;
+    float   width;
+    int32_t next;
+} Clay__MeasuredWord;
+CLAY__ARRAY_DEFINE( Clay__MeasuredWord, Clay__MeasuredWordArray )
+
+typedef struct
+{
+    Clay_Dimensions unwrappedDimensions;
+    int32_t         measuredWordsStartIndex;
+    float           minWidth;
+    bool            containsNewlines;
+    // Hash map data
+    uint32_t id;
+    int32_t  nextIndex;
+    uint32_t generation;
+} Clay__MeasureTextCacheItem;
+CLAY__ARRAY_DEFINE( Clay__MeasureTextCacheItem, Clay__MeasureTextCacheItemArray )
+
+typedef struct
+{
+    Clay_LayoutElement *layoutElement;
+    Clay_BoundingBox    boundingBox;
+    Clay_Dimensions     contentSize;
+    Clay_Vector2        scrollOrigin;
+    Clay_Vector2        pointerOrigin;
+    Clay_Vector2        scrollMomentum;
+    Clay_Vector2        scrollPosition;
+    Clay_Vector2        previousDelta;
+    float               momentumTime;
+    uint32_t            elementId;
+    bool                openThisFrame;
+    bool                pointerScrollActive;
+} Clay__ScrollContainerDataInternal;
+CLAY__ARRAY_DEFINE( Clay__ScrollContainerDataInternal, Clay__ScrollContainerDataInternalArray )
+
+// Data representing the current internal state of a transition element.
+typedef struct Clay__TransitionDataInternal
+{
+    Clay_TransitionData     initialState;
+    Clay_TransitionData     currentState;
+    Clay_TransitionData     targetState;
+    Clay_LayoutElement     *elementThisFrame;
+    Clay_Vector2            oldParentRelativePosition;
+    uint32_t                elementId;
+    uint32_t                parentId;
+    uint32_t                siblingIndex;
+    float                   elapsedTime;
+    Clay_TransitionState    state;
+    bool                    transitionOut;
+    bool                    reparented;
+    Clay_TransitionProperty activeProperties;
+} Clay__TransitionDataInternal;
+CLAY__ARRAY_DEFINE( Clay__TransitionDataInternal, Clay__TransitionDataInternalArray )
+
+struct Clay_Context
+{
+    int32_t              maxElementCount;
+    int32_t              maxMeasureTextCacheWordCount;
+    int32_t              exitingElementsLength;
+    int32_t              exitingElementsChildrenLength;
+    bool                 warningsEnabled;
+    bool                 rootResizedLastFrame;
+    Clay_ErrorHandler    errorHandler;
+    Clay_BooleanWarnings booleanWarnings;
+    Clay__WarningArray   warnings;
+
+    Clay_PointerData pointerInfo;
+    Clay_Dimensions  layoutDimensions;
+    Clay_ElementId   dynamicElementIndexBaseHash;
+    uint32_t         dynamicElementIndex;
+    bool             debugModeEnabled;
+    bool             disableCulling;
+    bool             externalScrollHandlingEnabled;
+    uint32_t         debugSelectedElementId;
+    uint32_t         generation;
+    uintptr_t        arenaResetOffset;
+    void            *measureTextUserData;
+    void            *queryScrollOffsetUserData;
+    Clay_Arena       internalArena;
+
+    // Layout Elements / Render Commands
+    Clay_LayoutElementArray layoutElements;
+    Clay_RenderCommandArray renderCommands;
+    Clay__int32_tArray      openLayoutElementStack;
+    Clay__int32_tArray      layoutElementChildren;
+    Clay__int32_tArray      layoutElementChildrenBuffer;
+    Clay__int32_tArray      reusableElementIndexBuffer;
+    Clay__int32_tArray      layoutElementClipElementIds;
+
+    // Misc Data Structures
+    Clay__StringArray                      layoutElementIdStrings;
+    Clay__WrappedTextLineArray             wrappedTextLines;
+    Clay__LayoutElementTreeNodeArray       layoutElementTreeNodeArray1;
+    Clay__LayoutElementTreeRootArray       layoutElementTreeRoots;
+    Clay__LayoutElementHashMapItemArray    layoutElementsHashMapInternal;
+    Clay__int32_tArray                     layoutElementsHashMap;
+    Clay__int32_tArray                     layoutElementsHashMapFreeList;
+    Clay__MeasureTextCacheItemArray        measureTextHashMapInternal;
+    Clay__int32_tArray                     measureTextHashMapInternalFreeList;
+    Clay__int32_tArray                     measureTextHashMap;
+    Clay__MeasuredWordArray                measuredWords;
+    Clay__int32_tArray                     measuredWordsFreeList;
+    Clay__int32_tArray                     openClipElementStack;
+    Clay_ElementIdArray                    pointerOverIds;
+    Clay__ScrollContainerDataInternalArray scrollContainerDatas;
+    Clay__TransitionDataInternalArray      transitionDatas;
+    Clay__boolArray                        treeNodeVisited;
+    Clay__charArray                        dynamicStringData;
+};

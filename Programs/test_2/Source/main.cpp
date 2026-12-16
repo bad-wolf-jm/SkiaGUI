@@ -1,7 +1,9 @@
 // Must be defined in one file, _before_ #include "clay.h"
 
-#include "clay.cpp"
 #include "clay.h"
+
+#include "clay.cpp"
+#include "clay_debug.cpp"
 #include "layout.cpp"
 #include "render_terminal.cpp"
 
