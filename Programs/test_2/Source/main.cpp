@@ -1,11 +1,11 @@
 #include "clay.h"
 #include "clay_types.h"
-#include "layout.h"
+#include "test_layout.h"
 #include "render_skia.h"
 
 #include "clay.cpp"
 #include "clay_debug.cpp"
-#include "layout.cpp"
+#include "test_layout.cpp"
 #include "render_skia.cpp"
 
 #include <cstdio>
@@ -139,7 +139,7 @@ int main()
     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width, .height = (float)height }, Clay_ErrorHandler{ HandleClayErrors } );
     // Tell clay how to measure text
     Clay_SetMeasureTextFunction( Console_MeasureText, &columnWidth );
-    ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
+    //ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
 
     while( !glfwWindowShouldClose( win ) )
     {
@@ -152,7 +152,7 @@ int main()
         Clay_SetLayoutDimensions( Clay_Dimensions{ (float)width, (float)height } );
         Clay_SetPointerState( Clay_Vector2{ .x = (float)xpos, .y = (float)ypos }, isMouseDown );
 
-        Clay_RenderCommandArray renderCommands = ClayVideoDemo_CreateLayout( &demoData );
+        Clay_RenderCommandArray renderCommands = test_layout(  );
 
         SkCanvas *canvas = surface->getCanvas();
         canvas->clear( SK_ColorWHITE );
