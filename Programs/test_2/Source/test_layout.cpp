@@ -17,9 +17,9 @@ Clay_RenderCommandArray test_layout()
         {
             auto id_0 = CLAY_STRING( "header_bar" );
             Clay__OpenElementWithId( Clay__HashString( id_0, 0 ) );
-            auto layout_0 = Clay_LayoutConfig{ .sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 60 ) },
+            auto layout_0 = Clay_LayoutConfig{ .sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 50 ) },
                                                .padding        = Clay_Padding{ 16, 16, 0, 0 },
-                                               .childGap       = 16,
+                                               .childGap       = 0,
                                                .childAlignment = { .y = CLAY_ALIGN_Y_CENTER },
                                                .layoutDirection = CLAY_LEFT_TO_RIGHT };
             auto ed_0     = Clay_ElementDeclaration{ .layout = layout_0, .backgroundColor = { 3, 21, 51, 255 } };
