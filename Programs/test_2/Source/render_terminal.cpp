@@ -22,7 +22,7 @@ bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
     return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
 }
 
-static inline void Console_DrawRectangle( int x0, int y0, int width, int height, Clay_Color color, Clay_BoundingBox scissorBox )
+void Console_DrawRectangle( int x0, int y0, int width, int height, Clay_Color color, Clay_BoundingBox scissorBox )
 {
     float average = ( color.r + color.g + color.b + color.a ) / 4 / 255;
 
@@ -58,7 +58,7 @@ static inline void Console_DrawRectangle( int x0, int y0, int width, int height,
     }
 }
 
-static inline Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
+Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
 {
     Clay_Dimensions textSize    = { 0 };
     int             columnWidth = *(int *)userData;
@@ -107,10 +107,10 @@ void Clay_Terminal_Render( Clay_RenderCommandArray renderCommands, int width, in
     {
         Clay_RenderCommand *renderCommand = Clay_RenderCommandArray_Get( &renderCommands, j );
         Clay_BoundingBox    boundingBox   = Clay_BoundingBox{
-            .x      = (float)( ( renderCommand->boundingBox.x / columnWidth ) + 0.5 ),
-            .y      = (float)( ( renderCommand->boundingBox.y / columnWidth ) + 0.5 ),
-            .width  = (float)( ( renderCommand->boundingBox.width / columnWidth ) + 0.5 ),
-            .height = (float)( ( renderCommand->boundingBox.height / columnWidth ) + 0.5 ),
+                 .x      = (float)( ( renderCommand->boundingBox.x / columnWidth ) + 0.5 ),
+                 .y      = (float)( ( renderCommand->boundingBox.y / columnWidth ) + 0.5 ),
+                 .width  = (float)( ( renderCommand->boundingBox.width / columnWidth ) + 0.5 ),
+                 .height = (float)( ( renderCommand->boundingBox.height / columnWidth ) + 0.5 ),
         };
         switch( renderCommand->commandType )
         {

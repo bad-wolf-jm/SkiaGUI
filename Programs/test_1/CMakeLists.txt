@@ -10,4 +10,5 @@ target_link_libraries(test_1 PUBLIC
     freetype
     GL
     skia
-    glfw)
+    glfw
+)

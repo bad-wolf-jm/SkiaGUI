@@ -1,3 +1,4 @@
+#include "layout.h"
 #include "clay.h"
 
 #include <stdlib.h>
@@ -38,25 +39,6 @@ typedef struct
 Document documentsRaw[5];
 
 DocumentArray documents = { .documents = documentsRaw, .length = 5 };
-
-typedef struct
-{
-    intptr_t offset;
-    intptr_t memory;
-} ClayVideoDemo_Arena;
-
-typedef struct
-{
-    int32_t             selectedDocumentIndex;
-    float               yOffset;
-    ClayVideoDemo_Arena frameArena;
-} ClayVideoDemo_Data;
-
-typedef struct
-{
-    int32_t  requestedDocumentIndex;
-    int32_t *selectedDocumentIndex;
-} SidebarClickData;
 
 void HandleSidebarInteraction( Clay_ElementId elementId, Clay_PointerData pointerData, void *userData )
 {

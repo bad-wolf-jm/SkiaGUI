@@ -8,6 +8,14 @@
 #include "clay_macros.h"
 #include "clay_types.h"
 
+#ifndef CLAY__NULL
+#    define CLAY__NULL 0
+#endif
+
+#ifndef CLAY__MAXFLOAT
+#    define CLAY__MAXFLOAT 3.40282346638528859812e+38F
+#endif
+
 // SIMD includes on supported platforms
 #if !defined( CLAY_DISABLE_SIMD ) && ( defined( __x86_64__ ) || defined( _M_X64 ) || defined( _M_AMD64 ) )
 #    include <emmintrin.h>
@@ -177,7 +185,6 @@ extern Clay_LayoutConfig CLAY_LAYOUT_DEFAULT;
 
 // Miscellaneous Structs & Enums ---------------------------------
 
-
 // Function Forward Declarations ---------------------------------
 
 // Public API functions ------------------------------------------
@@ -296,14 +303,18 @@ bool Clay_EaseOut( Clay_TransitionCallbackArguments arguments );
 
 // Internal API functions required by macros ----------------------
 
-void           Clay__OpenElement( void );
-void           Clay__OpenElementWithId( Clay_ElementId elementId );
-void           Clay__ConfigureOpenElement( const Clay_ElementDeclaration config );
-void           Clay__ConfigureOpenElementPtr( const Clay_ElementDeclaration *config );
-void           Clay__CloseElement( void );
-Clay_ElementId Clay__HashString( Clay_String key, uint32_t seed );
-Clay_ElementId Clay__HashStringWithOffset( Clay_String key, uint32_t offset, uint32_t seed );
-void           Clay__OpenTextElement( Clay_String text, Clay_TextElementConfig textConfig );
+void                           Clay__OpenElement( void );
+void                           Clay__OpenElementWithId( Clay_ElementId elementId );
+void                           Clay__ConfigureOpenElement( const Clay_ElementDeclaration config );
+void                           Clay__ConfigureOpenElementPtr( const Clay_ElementDeclaration *config );
+void                           Clay__CloseElement( void );
+Clay_ElementId                 Clay__HashString( Clay_String key, uint32_t seed );
+Clay_ElementId                 Clay__HashStringWithOffset( Clay_String key, uint32_t offset, uint32_t seed );
+void                           Clay__OpenTextElement( Clay_String text, Clay_TextElementConfig textConfig );
+Clay_LayoutElementHashMapItem *Clay__GetHashMapItem( uint32_t id );
+bool                           Clay__ElementIsOffscreen( Clay_BoundingBox *boundingBox );
+bool                           Clay__MemCmp( const char *s1, const char *s2, int32_t length );
+bool                           Clay__BorderHasAnyWidth( Clay_BorderElementConfig *borderConfig );
 
 extern Clay_Color Clay__debugViewHighlightColor;
 extern uint32_t   Clay__debugViewWidth;

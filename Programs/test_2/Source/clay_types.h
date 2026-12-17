@@ -7,9 +7,9 @@
 // Rather than creating it by hand, it's easier to use Clay_CreateArenaWithCapacityAndMemory()
 typedef struct Clay_Arena
 {
-    uintptr_t nextAllocation;
-    size_t    capacity;
-    char     *memory;
+    uintptr_t   nextAllocation;
+    std::size_t capacity;
+    char       *memory;
 } Clay_Arena;
 
 typedef struct Clay_BoundingBox
@@ -388,11 +388,11 @@ typedef struct Clay_LayoutConfig
 {
     Clay_Sizing
         sizing; // Controls the sizing of this element inside it's parent container, including FIT, GROW, PERCENT and FIXED sizing.
-    Clay_Padding        padding; // Controls "padding" in pixels, which is a gap between the bounding box of this element and where its
-                                 // children will be placed.
-    uint16_t            childGap;       // Controls the gap in pixels between child elements along the layout axis (horizontal gap for
-                                        // LEFT_TO_RIGHT, vertical gap for TOP_TO_BOTTOM).
-    Clay_ChildAlignment childAlignment; // Controls how child elements are aligned on each axis.
+    Clay_Padding padding; // Controls "padding" in pixels, which is a gap between the bounding box of this element and where its
+                          // children will be placed.
+    uint16_t childGap;    // Controls the gap in pixels between child elements along the layout axis (horizontal gap for
+                          // LEFT_TO_RIGHT, vertical gap for TOP_TO_BOTTOM).
+    Clay_ChildAlignment  childAlignment;  // Controls how child elements are aligned on each axis.
     Clay_LayoutDirection layoutDirection; // Controls the direction in which child elements will be automatically laid out.
 } Clay_LayoutConfig;
 CLAY__WRAPPER_STRUCT( Clay_LayoutConfig );

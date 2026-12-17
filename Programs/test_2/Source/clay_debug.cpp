@@ -1,7 +1,12 @@
 
 #include "clay.h"
+#include "clay_types.h"
+
 #include <cstdint>
 
+Clay_Color             Clay__Color_DEFAULT                        = CLAY__DEFAULT_STRUCT;
+Clay_CornerRadius      Clay__CornerRadius_DEFAULT                 = CLAY__DEFAULT_STRUCT;
+Clay_BorderWidth       Clay__BorderWidth_DEFAULT                  = CLAY__DEFAULT_STRUCT;
 Clay_Color             CLAY__DEBUGVIEW_COLOR_1                    = { 58, 56, 52, 255 };
 Clay_Color             CLAY__DEBUGVIEW_COLOR_2                    = { 62, 60, 58, 255 };
 Clay_Color             CLAY__DEBUGVIEW_COLOR_3                    = { 141, 133, 135, 255 };
