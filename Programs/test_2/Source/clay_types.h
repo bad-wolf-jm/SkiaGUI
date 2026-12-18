@@ -8,7 +8,7 @@
 typedef struct Clay_Arena
 {
     uintptr_t   nextAllocation;
-    std::size_t capacity;
+    size_t capacity;
     char       *memory;
 } Clay_Arena;
 

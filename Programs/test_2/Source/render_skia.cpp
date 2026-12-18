@@ -1,13 +1,12 @@
 
 #include "clay.h"
-
+#include "render_skia.h"
 #include "clay_types.h"
 #include "stdlib.h"
 #include <iostream>
 
-#include "include/core/SkFont.h"
-#include "include/core/SkTypeface.h"
 #include <include/core/SkRRect.h>
+#include <include/core/SkFont.h>
 
 bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 {

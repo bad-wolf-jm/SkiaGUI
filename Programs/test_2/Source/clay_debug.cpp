@@ -1,5 +1,6 @@
 
 #include "clay.h"
+#include "clay_context.h"
 #include "clay_types.h"
 
 #include <cstdint>
@@ -76,7 +77,7 @@ Clay_String Clay__IntToString( int32_t integer )
     {
         return CLAY__INIT( Clay_String ){ .length = 1, .chars = "0" };
     }
-    Clay_Context *context = Clay_GetCurrentContext();
+    Clay_Context *context = Clay::GetCurrentContext();
     char         *chars   = (char *)( context->dynamicStringData.internalArray + context->dynamicStringData.length );
     int32_t       length  = 0;
     int32_t       sign    = integer;
@@ -129,7 +130,7 @@ typedef struct
 // Returns row count
 Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initialRootsLength, int32_t highlightedRowIndex )
 {
-    Clay_Context      *context   = Clay_GetCurrentContext();
+    Clay_Context      *context   = Clay::GetCurrentContext();
     Clay__int32_tArray dfsBuffer = context->reusableElementIndexBuffer;
     Clay__DebugView_ScrollViewItemLayoutConfig =
         CLAY__INIT( Clay_LayoutConfig ){ .sizing         = { .height = CLAY_SIZING_FIXED( CLAY__DEBUGVIEW_ROW_HEIGHT ) },
@@ -518,7 +519,7 @@ void Clay__RenderDebugViewCornerRadius( Clay_CornerRadius cornerRadius, Clay_Tex
 
 void HandleDebugViewCloseButtonInteraction( Clay_ElementId elementId, Clay_PointerData pointerInfo, void *userData )
 {
-    Clay_Context *context = Clay_GetCurrentContext();
+    Clay_Context *context = Clay::GetCurrentContext();
     (void)elementId;
     (void)pointerInfo;
     (void)userData;
@@ -530,7 +531,7 @@ void HandleDebugViewCloseButtonInteraction( Clay_ElementId elementId, Clay_Point
 
 void Clay__RenderDebugView( void )
 {
-    Clay_Context  *context       = Clay_GetCurrentContext();
+    Clay_Context  *context       = Clay::GetCurrentContext();
     Clay_ElementId closeButtonId = Clay__HashString( CLAY_STRING( "Clay__DebugViewTopHeaderCloseButtonOuter" ), 0 );
     if( context->pointerInfo.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME )
     {

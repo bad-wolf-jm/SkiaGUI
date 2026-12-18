@@ -11,7 +11,7 @@ add_library(SkiaGui STATIC
 )
 
 find_package(OpenGL REQUIRED)
-target_link_libraries(SkiaGui PUBLIC glfw OpenGL)
+target_link_libraries(SkiaGui PUBLIC glfw opengl32)
 target_include_directories(SkiaGui PUBLIC 
     imgui 
     imgui/backends

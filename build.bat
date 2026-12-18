@@ -2,7 +2,7 @@
 
 setlocal EnableDelayedExpansion
 
-set build_type=Debug
+set build_type=Release
 set build_generator=Ninja
 set build_target=x64
 set install_folder=install

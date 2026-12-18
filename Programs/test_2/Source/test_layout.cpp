@@ -45,9 +45,9 @@ struct Layout
     }
 };
 
-#define _CONCAT( x, y ) x##y
-#define CONCAT( x, y )  _CONCAT( x, y )
-#define NEW_NAME( x )   CONCAT( x, __COUNTER__ )
+// #define _CONCAT( x, y ) x##y
+// #define CONCAT( x, y )  _CONCAT( x, y )
+// #define NEW_NAME( x )   CONCAT( x, __COUNTER__ )
 
 #define ELEMENT( x )               \
     Layout x( CLAY_STRING( #x ) ); \
