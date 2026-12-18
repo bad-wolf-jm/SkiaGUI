@@ -5,17 +5,13 @@
 #include "stdlib.h"
 #include <iostream>
 
+#include "include/core/SkFont.h"
+#include "include/core/SkTypeface.h"
+#include <include/core/SkRRect.h>
+
 bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 {
     return point.x >= rect.x && point.x < rect.x + rect.width && point.y >= rect.y && point.y < rect.y + rect.height;
-}
-
-void Console_DrawRectangle( SkCanvas *canvas, int x0, int y0, int width, int height, Clay_Color color, Clay_BoundingBox scissorBox )
-{
-    SkPaint paint;
-    paint.setAntiAlias( true );
-    paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
-    canvas->drawRect( { (float)x0, (float)y0, (float)width, (float)height }, paint );
 }
 
 Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
@@ -48,7 +44,7 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     return textSize;
 }
 
-void Clay_Skia_Render( SkCanvas *canvas, SkFont &font, Clay_RenderCommandArray renderCommands, int width, int height )
+void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_RenderCommandArray renderCommands, int width, int height )
 {
     const Clay_BoundingBox fullWindow = {
         .x      = 0,
@@ -68,20 +64,37 @@ void Clay_Skia_Render( SkCanvas *canvas, SkFont &font, Clay_RenderCommandArray r
         {
         case CLAY_RENDER_COMMAND_TYPE_RECTANGLE:
         {
-            Clay_RectangleRenderData data = renderCommand->renderData.rectangle;
-            Console_DrawRectangle( canvas, (int)boundingBox.x, (int)boundingBox.y, (int)boundingBox.width, (int)boundingBox.height,
-                                   data.backgroundColor, scissorBox );
-            break;
-        }
-        case CLAY_RENDER_COMMAND_TYPE_TEXT:
-        {
-            Clay_TextRenderData data  = renderCommand->renderData.text;
-            Clay_StringSlice    text  = data.stringContents;
-            auto                color = data.textColor;
+            auto data         = renderCommand->renderData.rectangle;
+            auto cornerRadius = data.cornerRadius;
+            auto color        = data.backgroundColor;
+
+            const SkVector radii[4] = { { cornerRadius.topLeft, cornerRadius.topLeft },
+                                        { cornerRadius.topRight, cornerRadius.topRight },
+                                        { cornerRadius.bottomRight, cornerRadius.bottomRight },
+                                        { cornerRadius.bottomLeft, cornerRadius.bottomLeft } };
+
+            SkRRect rect;
+            rect.setRectRadii( SkRect::MakeXYWH( boundingBox.x, boundingBox.y, boundingBox.width, boundingBox.height ), radii );
 
             SkPaint paint;
             paint.setAntiAlias( true );
             paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
+            paint.setAlpha( color.a );
+            canvas->drawRRect( rect, paint );
+            break;
+        }
+        case CLAY_RENDER_COMMAND_TYPE_TEXT:
+        {
+            Clay_TextRenderData data     = renderCommand->renderData.text;
+            Clay_StringSlice    text     = data.stringContents;
+            auto                color    = data.textColor;
+            auto                fontSize = data.fontSize;
+
+            SkFont  font( typeface, fontSize );
+            SkPaint paint;
+            paint.setAntiAlias( true );
+            paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
+            paint.setAlpha( color.a );
             canvas->drawString( text.chars, (int)boundingBox.x, (int)boundingBox.y, font, paint );
 
             break;
@@ -93,43 +106,31 @@ void Clay_Skia_Render( SkCanvas *canvas, SkFont &font, Clay_RenderCommandArray r
             auto thickness    = data.width;
             auto cornerRadius = data.cornerRadius;
 
+            // Per-corner radii: TL, TR, BR, BL
+            const SkVector radii[4] = { { cornerRadius.topLeft, cornerRadius.topLeft },
+                                        { cornerRadius.topRight, cornerRadius.topRight },
+                                        { cornerRadius.bottomRight, cornerRadius.bottomRight },
+                                        { cornerRadius.bottomLeft, cornerRadius.bottomLeft } };
+
+            // Different border widths per side Outer rrect includes the border
+            SkRRect        outer;
+            const SkVector outerRadii[4] = { { radii[0].fX + thickness.left, radii[0].fY + thickness.top },
+                                             { radii[1].fX + thickness.right, radii[1].fY + thickness.top },
+                                             { radii[2].fX + thickness.right, radii[2].fY + thickness.bottom },
+                                             { radii[3].fX + thickness.left, radii[3].fY + thickness.bottom } };
+            outer.setRectRadii( SkRect::MakeXYWH( boundingBox.x, boundingBox.y, boundingBox.width + thickness.left + thickness.right,
+                                                  boundingBox.height + thickness.top + thickness.bottom ),
+                                outerRadii );
+
+            // Inner (content) rrect
+            SkRRect inner;
+            inner.setRectRadii( SkRect::MakeXYWH( thickness.left, thickness.top, boundingBox.width, boundingBox.height ), radii );
+
             SkPaint paint;
             paint.setAntiAlias( true );
             paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
-            canvas->drawRect( { (float)boundingBox.x, (float)boundingBox.y, (float)boundingBox.width, (float)boundingBox.height },
-                              paint );
-            // Clay_BorderRenderData data = renderCommand->renderData.border;
-            // // Left border
-            // if( data.width.left > 0 )
-            // {
-            //     Console_DrawRectangle(
-            //         canvas, (int)( boundingBox.x ), (int)( boundingBox.y + data.cornerRadius.topLeft ), (int)data.width.left,
-            //         (int)( boundingBox.height - data.cornerRadius.topLeft - data.cornerRadius.bottomLeft ), data.color, scissorBox
-            //         );
-            // }
-            // // Right border
-            // if( data.width.right > 0 )
-            // {
-            //     Console_DrawRectangle( canvas, (int)( boundingBox.x + boundingBox.width - data.width.right ),
-            //                            (int)( boundingBox.y + data.cornerRadius.topRight ), (int)data.width.right,
-            //                            (int)( boundingBox.height - data.cornerRadius.topRight - data.cornerRadius.bottomRight ),
-            //                            data.color, scissorBox );
-            // }
-            // // Top border
-            // if( data.width.top > 0 )
-            // {
-            //     Console_DrawRectangle( (int)( boundingBox.x + data.cornerRadius.topLeft ), (int)( boundingBox.y ),
-            //                            (int)( boundingBox.width - data.cornerRadius.topLeft - data.cornerRadius.topRight ),
-            //                            (int)data.width.top, data.color, scissorBox );
-            // }
-            // // Bottom border
-            // if( data.width.bottom > 0 )
-            // {
-            //     Console_DrawRectangle( (int)( boundingBox.x + data.cornerRadius.bottomLeft ),
-            //                            (int)( boundingBox.y + boundingBox.height - data.width.bottom ),
-            //                            (int)( boundingBox.width - data.cornerRadius.bottomLeft - data.cornerRadius.bottomRight ),
-            //                            (int)data.width.bottom, data.color, scissorBox );
-            // }
+            paint.setAlpha( color.a );
+            canvas->drawDRRect( outer, inner, paint );
             break;
         }
         case CLAY_RENDER_COMMAND_TYPE_SCISSOR_START:
