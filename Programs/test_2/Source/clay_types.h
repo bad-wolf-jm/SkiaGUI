@@ -73,9 +73,9 @@ void              *Clay__Array_Allocate_Arena( int32_t capacity, uint32_t itemSi
 bool               Clay__Array_RangeCheck( int32_t index, int32_t length );
 bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacity );
 
-CLAY__ARRAY_DEFINE( bool, Clay__boolArray )
-CLAY__ARRAY_DEFINE( int32_t, Clay__int32_tArray )
-CLAY__ARRAY_DEFINE( char, Clay__charArray )
+// CLAY__ARRAY_DEFINE( bool, Clay__boolArray )
+// CLAY__ARRAY_DEFINE( int32_t, Clay__int32_tArray )
+// CLAY__ARRAY_DEFINE( char, Clay__charArray )
 
 // Primarily created via the CLAY_ID(), CLAY_IDI(), CLAY_ID_LOCAL() and CLAY_IDI_LOCAL() macros.
 // Represents a hashed string ID used for identifying and finding specific clay UI elements, required
@@ -89,14 +89,14 @@ typedef struct Clay_ElementId
 } Clay_ElementId;
 
 // A sized array of Clay_ElementId.
-typedef struct
-{
-    int32_t         capacity;
-    int32_t         length;
-    Clay_ElementId *internalArray;
-} Clay_ElementIdArray;
-CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_ElementId, Clay_ElementIdArray )
-CLAY__ARRAY_DEFINE( Clay_String, Clay__StringArray )
+// typedef struct
+// {
+//     int32_t         capacity;
+//     int32_t         length;
+//     Clay_ElementId *internalArray;
+// } Clay_ElementIdArray;
+// CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_ElementId, Clay_ElementIdArray )
+//CLAY__ARRAY_DEFINE( Clay_String, Clay__StringArray )
 
 // Used by renderers to determine specific handling for each render command.
 typedef enum : std::uint8_t
@@ -274,25 +274,25 @@ typedef struct Clay_RenderCommand
     Clay_RenderCommandType commandType;
 } Clay_RenderCommand;
 
-// A sized array of render commands.
-typedef struct Clay_RenderCommandArray
-{
-    // The underlying max capacity of the array, not necessarily all initialized.
-    int32_t capacity;
-    // The number of initialized elements in this array. Used for loops and iteration.
-    int32_t length;
-    // A pointer to the first element in the internal array.
-    Clay_RenderCommand *internalArray;
-} Clay_RenderCommandArray;
+// // A sized array of render commands.
+// typedef struct Clay_RenderCommandArray
+// {
+//     // The underlying max capacity of the array, not necessarily all initialized.
+//     int32_t capacity;
+//     // The number of initialized elements in this array. Used for loops and iteration.
+//     int32_t length;
+//     // A pointer to the first element in the internal array.
+//     Clay_RenderCommand *internalArray;
+// } Clay_RenderCommandArray;
 
-CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_RenderCommand, Clay_RenderCommandArray )
+//CLAY__ARRAY_DEFINE_FUNCTIONS( Clay_RenderCommand, Clay_RenderCommandArray )
 
 typedef struct
 {
     Clay_Dimensions dimensions;
     Clay_String     line;
 } Clay__WrappedTextLine;
-CLAY__ARRAY_DEFINE( Clay__WrappedTextLine, Clay__WrappedTextLineArray )
+//CLAY__ARRAY_DEFINE( Clay__WrappedTextLine, Clay__WrappedTextLineArray )
 
 // Controls the minimum and maximum size in pixels that this element is allowed to grow or shrink to,
 // overriding sizing types such as FIT or GROW.
@@ -761,7 +761,7 @@ typedef struct Clay_LayoutElement
     // i.e. data was retained from previous frames
     bool exiting;
 } Clay_LayoutElement;
-CLAY__ARRAY_DEFINE( Clay_LayoutElement, Clay_LayoutElementArray )
+//CLAY__ARRAY_DEFINE( Clay_LayoutElement, Clay_LayoutElementArray )
 
 typedef struct
 {
@@ -770,7 +770,7 @@ typedef struct
     Clay_Vector2        nextChildOffset;
     bool                parentMovedThisFramed; // Used to relativise transitions
 } Clay__LayoutElementTreeNode;
-CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeNode, Clay__LayoutElementTreeNodeArray )
+//CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeNode, Clay__LayoutElementTreeNodeArray )
 
 typedef struct
 {
@@ -780,7 +780,7 @@ typedef struct
     int16_t      zIndex;
     Clay_Vector2 pointerOffset; // Only used when scroll containers are managed externally
 } Clay__LayoutElementTreeRoot;
-CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeRoot, Clay__LayoutElementTreeRootArray )
+//CLAY__ARRAY_DEFINE( Clay__LayoutElementTreeRoot, Clay__LayoutElementTreeRootArray )
 
 // Represents the type of error clay encountered while computing layout.
 typedef enum : std::uint8_t
@@ -899,7 +899,7 @@ typedef struct
         bool collapsed;
     } debugData;
 } Clay_LayoutElementHashMapItem;
-CLAY__ARRAY_DEFINE( Clay_LayoutElementHashMapItem, Clay__LayoutElementHashMapItemArray )
+//CLAY__ARRAY_DEFINE( Clay_LayoutElementHashMapItem, Clay__LayoutElementHashMapItemArray )
 
 typedef struct
 {
@@ -908,7 +908,7 @@ typedef struct
     float   width;
     int32_t next;
 } Clay__MeasuredWord;
-CLAY__ARRAY_DEFINE( Clay__MeasuredWord, Clay__MeasuredWordArray )
+//CLAY__ARRAY_DEFINE( Clay__MeasuredWord, Clay__MeasuredWordArray )
 
 typedef struct
 {
@@ -921,7 +921,7 @@ typedef struct
     int32_t  nextIndex;
     uint32_t generation;
 } Clay__MeasureTextCacheItem;
-CLAY__ARRAY_DEFINE( Clay__MeasureTextCacheItem, Clay__MeasureTextCacheItemArray )
+//CLAY__ARRAY_DEFINE( Clay__MeasureTextCacheItem, Clay__MeasureTextCacheItemArray )
 
 typedef struct
 {
@@ -938,7 +938,7 @@ typedef struct
     bool                openThisFrame;
     bool                pointerScrollActive;
 } Clay__ScrollContainerDataInternal;
-CLAY__ARRAY_DEFINE( Clay__ScrollContainerDataInternal, Clay__ScrollContainerDataInternalArray )
+//CLAY__ARRAY_DEFINE( Clay__ScrollContainerDataInternal, Clay__ScrollContainerDataInternalArray )
 
 // Data representing the current internal state of a transition element.
 typedef struct Clay__TransitionDataInternal
@@ -957,7 +957,7 @@ typedef struct Clay__TransitionDataInternal
     bool                    reparented;
     Clay_TransitionProperty activeProperties;
 } Clay__TransitionDataInternal;
-CLAY__ARRAY_DEFINE( Clay__TransitionDataInternal, Clay__TransitionDataInternalArray )
+//CLAY__ARRAY_DEFINE( Clay__TransitionDataInternal, Clay__TransitionDataInternalArray )
 
 // Data representing the current internal state of a scrolling element.
 typedef struct Clay_ScrollContainerData
