@@ -10,7 +10,7 @@
 
 #include <cstdio>
 #include <iostream>
-#include <unistd.h>
+// #include <unistd.h>
 
 #include "GLFW/glfw3.h"
 
@@ -30,7 +30,9 @@
 #include "include/core/SkFontStyle.h"
 #include "include/core/SkSurface.h"
 #include "include/core/SkTypeface.h"
+
 #include "include/ports/SkFontMgr_fontconfig.h"
+// #include "include/ports/SkFontMgr_win_dw.h"
 #include "include/ports/SkFontScanner_FreeType.h"
 // #include <windows.h>
 
@@ -64,7 +66,6 @@ void HandleClayErrors( Clay_ErrorData errorData )
 //     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width * columnWidth, .height = (float)height * columnWidth },
 //                      Clay_ErrorHandler{ HandleClayErrors } );
 //     // Tell clay how to measure text
-//     Clay_SetMeasureTextFunction( Console_MeasureText, &columnWidth );
 //     ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
 //
 //     while( true )
@@ -89,7 +90,6 @@ void framebuffer_size_callback( GLFWwindow *win, int w, int h )
     surface          = SkSurfaces::WrapBackendRenderTarget( grCtx.get(), target, kBottomLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType,
                                                             SkColorSpace::MakeSRGB(), nullptr );
     SkCanvas *canvas = surface->getCanvas();
-    // Draw();
     glfwSwapBuffers( win );
 }
 
@@ -137,6 +137,7 @@ int main()
     uint64_t   totalMemorySize = Clay_MinMemorySize();
     Clay_Arena arena           = Clay_CreateArenaWithCapacityAndMemory( totalMemorySize, malloc( totalMemorySize ) );
     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width, .height = (float)height }, Clay_ErrorHandler{ HandleClayErrors } );
+
     // Tell clay how to measure text
     Clay_SetMeasureTextFunction( Console_MeasureText, &columnWidth );
     // ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();

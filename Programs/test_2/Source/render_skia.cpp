@@ -16,30 +16,30 @@ bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 
 Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
 {
-    Clay_Dimensions textSize = { 0 };
+    Clay_Dimensions textSize = { 100 };
 
-    // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
-    float maxTextWidth  = 0.0f;
-    float lineTextWidth = 0;
+    // // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
+    // float maxTextWidth  = 0.0f;
+    // float lineTextWidth = 0;
 
-    float textHeight = 1;
+    // float textHeight = 1;
 
-    for( int i = 0; i < text.length; ++i )
-    {
-        if( text.chars[i] == '\n' )
-        {
-            maxTextWidth  = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
-            lineTextWidth = 0;
-            textHeight++;
-            continue;
-        }
-        lineTextWidth++;
-    }
+    // for( int i = 0; i < text.length; ++i )
+    // {
+    //     if( text.chars[i] == '\n' )
+    //     {
+    //         maxTextWidth  = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
+    //         lineTextWidth = 0;
+    //         textHeight++;
+    //         continue;
+    //     }
+    //     lineTextWidth++;
+    // }
 
-    maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
+    // maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
 
-    textSize.width  = maxTextWidth;
-    textSize.height = textHeight;
+    // textSize.width  = maxTextWidth;
+    // textSize.height = textHeight;
 
     return textSize;
 }

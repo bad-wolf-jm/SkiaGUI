@@ -1,3 +1,6 @@
 [submodule "ThirdParty/skia/src"]
 	path = ThirdParty/skia/src
 	url = git@github.com:google/skia.git
+[submodule "ThirdParty/glfw/src"]
+	path = ThirdParty/glfw/src
+	url = https://github.com/glfw/glfw.git
