@@ -3,11 +3,11 @@
 #include "render_skia.h"
 #include "test_layout.h"
 
-// #include "clay.cpp"
-// #include "clay_debug.cpp"
-// #include "clay_context.cpp"
-// #include "render_skia.cpp"
-// #include "test_layout.cpp"
+#include "clay.cpp"
+#include "clay_debug.cpp"
+#include "clay_context.cpp"
+#include "render_skia.cpp"
+#include "test_layout.cpp"
 
 #include <cstdio>
 #include <iostream>
