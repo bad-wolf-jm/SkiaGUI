@@ -1,46 +1,121 @@
 #include "test_layout.h"
 #include "clay.h"
 #include "clay_types.h"
+#include <iostream>
+
+struct Layout
+{
+    Clay_LayoutConfig _layout;
+    Clay_Color        _color;
+    std::string       _id;
+
+    Layout()
+    {
+        Clay__OpenElement();
+    };
+
+    Layout( Clay_String const &id )
+    {
+        _id = id.chars;
+        Clay__OpenElementWithId( Clay__HashString( id, 0 ) );
+    };
+
+    Layout &setLayout( Clay_LayoutConfig layout )
+    {
+        _layout = layout;
+        return *this;
+    }
+
+    Layout &setBackground( Clay_Color color )
+    {
+        _color = color;
+        return *this;
+    }
+
+    Layout &Open()
+    {
+        auto ed = Clay_ElementDeclaration{ .layout = _layout, .backgroundColor = _color };
+        Clay__ConfigureOpenElement( ed );
+        return *this;
+    }
+
+    ~Layout()
+    {
+        Clay__CloseElement();
+    }
+};
+
+#define _CONCAT( x, y ) x##y
+#define CONCAT( x, y )  _CONCAT( x, y )
+#define NEW_NAME( x )   CONCAT( x, __COUNTER__ )
+
+#define ELEMENT( x )               \
+    Layout x( CLAY_STRING( #x ) ); \
+    x
+
+#define UNNAMED_ELEMENT() \
+    Layout _unnamed;      \
+    _unnamed
 
 Clay_RenderCommandArray test_layout()
 {
     Clay_BeginLayout();
     Clay_Sizing layoutExpand = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
 
-    auto id = CLAY_STRING( "OuterContainer" );
-    Clay__OpenElementWithId( Clay__HashString( id, 0 ) );
-    auto layout = Clay_LayoutConfig{
-        .sizing = layoutExpand, .padding = Clay_Padding{ 0, 0, 0, 0 }, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM };
-    auto ed = Clay_ElementDeclaration{ .layout = layout, .backgroundColor = { 43, 61, 51, 255 } };
-    Clay__ConfigureOpenElement( ed );
     {
+        ELEMENT( OuterContainer )
+            .setLayout( { .sizing = layoutExpand, .padding = { 0, 0, 0, 0 }, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM } )
+            .setBackground( { 255, 61, 51, 255 } )
+            .Open();
         {
-            auto id_0 = CLAY_STRING( "header_bar" );
-            Clay__OpenElementWithId( Clay__HashString( id_0, 0 ) );
-            auto layout_0 = Clay_LayoutConfig{ .sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 50 ) },
-                                               .padding        = Clay_Padding{ 16, 16, 0, 0 },
-                                               .childGap       = 0,
-                                               .childAlignment = { .y = CLAY_ALIGN_Y_CENTER },
-                                               .layoutDirection = CLAY_LEFT_TO_RIGHT };
-            auto ed_0     = Clay_ElementDeclaration{ .layout = layout_0, .backgroundColor = { 3, 21, 51, 255 } };
-            Clay__ConfigureOpenElement( ed_0 );
             {
-            }
-            Clay__CloseElement();
-        }
+                ELEMENT( HeaderBar )
+                    .setLayout( { .sizing          = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 50 ) },
+                                  .padding         = { 16, 16, 0, 0 },
+                                  .childGap        = 0,
+                                  .childAlignment  = { .y = CLAY_ALIGN_Y_CENTER },
+                                  .layoutDirection = CLAY_LEFT_TO_RIGHT } )
+                    .setBackground( { 3, 55, 51, 255 } )
+                    .Open();
+                {
+                    Clay_LayoutConfig sidebarButtonLayout = {
+                        .sizing         = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) },
+                        .padding        = CLAY_PADDING_ALL( 16 ),
+                        .childAlignment = { .y = CLAY_ALIGN_Y_CENTER } };
 
-        {
-            auto id_0 = CLAY_STRING( "lower_contents" );
-            Clay__OpenElementWithId( Clay__HashString( id_0, 0 ) );
-            auto layout_0 = Clay_LayoutConfig{ .sizing = layoutExpand, .childGap = 0, .layoutDirection = CLAY_LEFT_TO_RIGHT };
-            auto ed_0     = Clay_ElementDeclaration{ .layout = layout_0, .backgroundColor = { 43, 11, 51, 255 } };
-            Clay__ConfigureOpenElement( ed_0 );
-            {
+                    {
+                        UNNAMED_ELEMENT().setLayout( sidebarButtonLayout ).setBackground( { 120, 120, 120, 255 } ).Open();
+                        Clay__OpenTextElement(
+                            CLAY_STRING( "FOO" ),
+                            Clay_TextElementConfig{ .textColor = { 255, 255, 255, 255 }, .fontId = 0, .fontSize = 10 } );
+                    }
+
+                    {
+                        UNNAMED_ELEMENT().setLayout( sidebarButtonLayout ).setBackground( { 120, 120, 120, 255 } ).Open();
+                        Clay__OpenTextElement(
+                            CLAY_STRING( "BAR" ),
+                            Clay_TextElementConfig{ .textColor = { 255, 255, 255, 255 }, .fontId = 0, .fontSize = 15 } );
+                    }
+
+                    {
+                        UNNAMED_ELEMENT().setLayout( sidebarButtonLayout ).setBackground( { 120, 120, 120, 255 } ).Open();
+                        Clay__OpenTextElement(
+                            CLAY_STRING( "BRA" ),
+                            Clay_TextElementConfig{ .textColor = { 255, 255, 255, 255 }, .fontId = 0, .fontSize = 20 } );
+                    }
+                }
             }
-            Clay__CloseElement();
+
+            {
+                ELEMENT( LowerContents )
+                    .setLayout( { .sizing = layoutExpand, .childGap = 0, .layoutDirection = CLAY_LEFT_TO_RIGHT } )
+                    .setBackground( { 43, 11, 255, 255 } )
+                    .Open();
+                {
+                }
+            }
         }
     }
-    Clay__CloseElement();
 
     return Clay_EndLayout( 0 );
 }

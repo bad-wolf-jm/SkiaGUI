@@ -384,7 +384,8 @@ typedef struct Clay_ChildAlignment
     Clay_LayoutAlignmentX x; // Controls alignment of children along the x axis.
     Clay_LayoutAlignmentY y; // Controls alignment of children along the y axis.
 } Clay_ChildAlignment;
-typedef struct Clay_LayoutConfig
+
+struct Clay_LayoutConfig
 {
     Clay_Sizing
         sizing; // Controls the sizing of this element inside it's parent container, including FIT, GROW, PERCENT and FIXED sizing.
@@ -394,7 +395,7 @@ typedef struct Clay_LayoutConfig
                           // LEFT_TO_RIGHT, vertical gap for TOP_TO_BOTTOM).
     Clay_ChildAlignment  childAlignment;  // Controls how child elements are aligned on each axis.
     Clay_LayoutDirection layoutDirection; // Controls the direction in which child elements will be automatically laid out.
-} Clay_LayoutConfig;
+};
 CLAY__WRAPPER_STRUCT( Clay_LayoutConfig );
 
 // Controls various settings related to aspect ratio scaling element.
