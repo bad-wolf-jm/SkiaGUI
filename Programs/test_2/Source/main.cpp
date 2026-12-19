@@ -118,7 +118,7 @@ int main()
     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width, .height = (float)height }, Clay_ErrorHandler{ HandleClayErrors } );
 
     // Tell clay how to measure text
-    Clay_SetMeasureTextFunction( Console_MeasureText, &columnWidth );
+    Clay_SetMeasureTextFunction( Console_MeasureText, (void*)&typeface );
     // ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
 
     while( !glfwWindowShouldClose( win ) )
