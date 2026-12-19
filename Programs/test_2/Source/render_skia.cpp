@@ -2,11 +2,13 @@
 #include "clay.h"
 
 #include "clay_types.h"
+#include "include/core/SkFontTypes.h"
 #include "stdlib.h"
 #include <iostream>
 
 #include "include/core/SkFont.h"
 #include "include/core/SkTypeface.h"
+#include <include/core/SkCanvas.h>
 #include <include/core/SkRRect.h>
 
 bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
@@ -18,28 +20,37 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
 {
     Clay_Dimensions textSize = { 0 };
 
-    // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
-    float maxTextWidth  = 0.0f;
-    float lineTextWidth = 0;
+    auto  fontSize      = config->fontSize;
+    auto  textAlignment = config->textAlignment;
+    auto *typeface      = (sk_sp<SkTypeface> *)userData;
 
-    float textHeight = 1;
+    SkFont font( *typeface, fontSize );
 
-    for( int i = 0; i < text.length; ++i )
-    {
-        if( text.chars[i] == '\n' )
-        {
-            maxTextWidth  = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
-            lineTextWidth = 0;
-            textHeight++;
-            continue;
-        }
-        lineTextWidth++;
-    }
+    SkRect bounds;
+    font.measureText(text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
-    maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
+    // // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
+    // float maxTextWidth  = 0.0f;
+    // float lineTextWidth = 0;
 
-    textSize.width  = maxTextWidth;
-    textSize.height = textHeight;
+    // float textHeight = 1;
+
+    // for( int i = 0; i < text.length; ++i )
+    // {
+    //     if( text.chars[i] == '\n' )
+    //     {
+    //         maxTextWidth  = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
+    //         lineTextWidth = 0;
+    //         textHeight++;
+    //         continue;
+    //     }
+    //     lineTextWidth++;
+    // }
+
+    // maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
+
+    textSize.width  = bounds.width();
+    textSize.height = bounds.height();
 
     return textSize;
 }
