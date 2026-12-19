@@ -2,9 +2,16 @@
 #include "clay.h"
 #include "render_skia.h"
 #include "clay_types.h"
+#include "include/core/SkFontTypes.h"
 #include "stdlib.h"
 #include <iostream>
 
+<<<<<<< HEAD
+=======
+#include "include/core/SkFont.h"
+#include "include/core/SkTypeface.h"
+#include <include/core/SkCanvas.h>
+>>>>>>> 1b7a5b2 (Text measurements)
 #include <include/core/SkRRect.h>
 #include <include/core/SkFont.h>
 
@@ -16,6 +23,15 @@ bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
 {
     Clay_Dimensions textSize = { 100 };
+
+    auto  fontSize      = config->fontSize;
+    auto  textAlignment = config->textAlignment;
+    auto *typeface      = (sk_sp<SkTypeface> *)userData;
+
+    SkFont font( *typeface, fontSize );
+
+    SkRect bounds;
+    font.measureText(text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
     // // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
     // float maxTextWidth  = 0.0f;
@@ -37,8 +53,8 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
 
     // maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
 
-    // textSize.width  = maxTextWidth;
-    // textSize.height = textHeight;
+    textSize.width  = bounds.width();
+    textSize.height = bounds.height();
 
     return textSize;
 }
