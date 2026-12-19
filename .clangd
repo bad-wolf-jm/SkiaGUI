@@ -1,4 +1,4 @@
 CompileFlags:
-   CompilationDatabase: Build/Debug
+   CompilationDatabase: Build/x86_64-linux-release
    Add: [-std=c++20]
 
