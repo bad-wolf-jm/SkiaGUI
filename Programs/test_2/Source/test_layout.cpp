@@ -5,6 +5,29 @@
 #include "clay_types.h"
 #include <array>
 
+auto tokyo_bg       = Clay_Color{ 0x1a, 0x1b, 0x26, 0xFF }; // #1a1b26 -- night bg
+auto tokyo_bg_storm = Clay_Color{ 0x24, 0x28, 0x3b, 0xFF }; // #24283b -- storm bg
+auto tokyo_fg       = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF }; // #c0caf5 -- varaibles
+auto tokyo_fg_dark  = Clay_Color{ 0xa9, 0xb1, 0xd6, 0xFF }; // #a9b1d6
+auto tokyo_comment  = Clay_Color{ 0x56, 0x5f, 0x89, 0xFF }; // #565f89
+auto tokyo_blue     = Clay_Color{ 0x7a, 0xa2, 0xf7, 0xFF }; // #7aa2f7
+auto tokyo_cyan     = Clay_Color{ 0x7d, 0xcf, 0xff, 0xFF }; // #7dcfff
+auto tokyo_green    = Clay_Color{ 0x9e, 0xce, 0x6a, 0xFF }; // #9ece6a
+auto tokyo_magenta  = Clay_Color{ 0xbb, 0x9a, 0xf7, 0xFF }; // #bb9af7
+auto tokyo_purple   = Clay_Color{ 0x9d, 0x7c, 0xd8, 0xFF }; // #9d7cd8
+auto tokyo_orange   = Clay_Color{ 0xff, 0x9e, 0x64, 0xFF }; // #ff9e64
+auto tokyo_yellow   = Clay_Color{ 0xe0, 0xaf, 0x68, 0xFF }; // #e0af68
+auto tokyo_red      = Clay_Color{ 0xf7, 0x76, 0x8e, 0xFF }; // #f7768e
+auto tokyo_teal     = Clay_Color{ 0x1a, 0xbc, 0x9c, 0xFF }; // #1abc9c
+                                                            //
+                                                            //
+
+auto TRANSPARENT        = Clay_Color{ 0x00, 0x00, 0x00, 0x00 };
+auto BACKGROUND_HEADER  = Clay_Color{ 0x24, 0x28, 0x3b, 0xFF };
+auto BACKGROUND_SIDEBAR = Clay_Color{ 0x1f, 0x1b, 0x26, 0xFF };
+auto BACKGROUND_CONTENT = Clay_Color{ 0x1a, 0x1b, 0x26, 0xFF };
+auto FOREGROUND         = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF };
+
 Clay_RenderCommandArray test_layout()
 {
     auto *context = Clay_GetCurrentContext();
@@ -23,8 +46,7 @@ Clay_RenderCommandArray test_layout()
                                            .layoutDirection = CLAY_LEFT_TO_RIGHT };
 
         Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "HeaderBar" ), 0 ) );
-        Clay::ConfigureOpenElement( Clay_ElementDeclaration{
-            .layout = layout_1, .backgroundColor = context->Style.Colors[(size_t)Clay::Style::Color::BACKGROUND_SECONDARY] } );
+        Clay::ConfigureOpenElement( Clay_ElementDeclaration{ .layout = layout_1, .backgroundColor = BACKGROUND_HEADER } );
         {
             Clay_LayoutConfig sidebarButtonLayout = { .sizing  = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) },
                                                       .padding = CLAY_PADDING_ALL( 56 ),
@@ -32,25 +54,19 @@ Clay_RenderCommandArray test_layout()
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement(
-                CLAY_STRING( "FOO" ),
-                { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "FOO" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
             Clay::CloseElement();
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement(
-                CLAY_STRING( "FOOBAR" ),
-                { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "FOOBAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
             Clay::CloseElement();
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement(
                 { .layout          = sidebarButtonLayout,
                   .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement(
-                CLAY_STRING( "BAR" ),
-                { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "BAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
             Clay::CloseElement();
         }
         Clay::CloseElement();
@@ -58,14 +74,14 @@ Clay_RenderCommandArray test_layout()
         Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "LowerContents" ), 0 ) );
         Clay::ConfigureOpenElement(
             Clay_ElementDeclaration{ .layout = { .sizing = layoutExpand, .childGap = 0, .layoutDirection = CLAY_LEFT_TO_RIGHT },
-                                     .backgroundColor = context->Style.Colors[(size_t)Clay::Style::Color::BACKGROUND_PRIMARY] } );
+                                     .backgroundColor = BACKGROUND_CONTENT } );
         {
             Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "SideBar" ), 0 ) );
             Clay::ConfigureOpenElement(
                 Clay_ElementDeclaration{ .layout = { .sizing = { .width = CLAY_SIZING_FIXED( 150 ), .height = CLAY_SIZING_GROW( 0 ) },
                                                      .childGap        = 0,
                                                      .layoutDirection = CLAY_TOP_TO_BOTTOM },
-                                         .backgroundColor = context->Style.Colors[(size_t)Clay::Style::Color::BACKGROUND_PRIMARY] } );
+                                         .backgroundColor = BACKGROUND_SIDEBAR } );
             {
                 Clay_LayoutConfig sidebarButtonLayout = { .sizing = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIT( 0 ) },
                                                           .padding        = CLAY_PADDING_ALL( 16 ),
@@ -74,43 +90,21 @@ Clay_RenderCommandArray test_layout()
                 Clay::ConfigureOpenElement(
                     { .layout          = sidebarButtonLayout,
                       .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement(
-                    CLAY_STRING( "Text" ),
-                    { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
+                Clay::OpenTextElement( CLAY_STRING( "Text" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
                 Clay::CloseElement();
 
                 Clay::OpenElement();
                 Clay::ConfigureOpenElement(
                     { .layout          = sidebarButtonLayout,
                       .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement(
-                    CLAY_STRING( "Buttons" ),
-                    { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
-                Clay::CloseElement();
-
-                Clay::OpenElement();
-                Clay::ConfigureOpenElement(
-                    { .layout          = sidebarButtonLayout,
-                      .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement(
-                    CLAY_STRING( "Toggles" ),
-                    { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
-                Clay::CloseElement();
-
-                Clay::OpenElement();
-                Clay::ConfigureOpenElement(
-                    { .layout          = sidebarButtonLayout,
-                      .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement(
-                    CLAY_STRING( "Input" ),
-                    { .textColor = context->Style.Colors[(size_t)Clay::Style::Color::TEXT], .fontId = 0, .fontSize = 10 } );
+                Clay::OpenTextElement( CLAY_STRING( "Buttons" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
                 Clay::CloseElement();
             }
             Clay::CloseElement();
             Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "ContentArea" ), 0 ) );
             Clay::ConfigureOpenElement(
                 Clay_ElementDeclaration{ .layout = { .sizing = layoutExpand, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM },
-                                         .backgroundColor = context->Style.Colors[(size_t)Clay::Style::Color::BACKGROUND_PRIMARY] } );
+                                         .backgroundColor = TRANSPARENT } );
             {
             }
             Clay::CloseElement();

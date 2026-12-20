@@ -1320,54 +1320,6 @@ typedef struct Clay_ElementData
     bool found;
 } Clay_ElementData;
 
-auto tokyo_bg       = Clay_Color{ 0x1a, 0x1b, 0x26, 0xFF }; // #1a1b26 -- night bg
-auto tokyo_bg_storm = Clay_Color{ 0x24, 0x28, 0x3b, 0xFF }; // #24283b -- storm bg
-auto tokyo_fg       = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF }; // #c0caf5 -- varaibles
-auto tokyo_fg_dark  = Clay_Color{ 0xa9, 0xb1, 0xd6, 0xFF }; // #a9b1d6
-auto tokyo_comment  = Clay_Color{ 0x56, 0x5f, 0x89, 0xFF }; // #565f89
-auto tokyo_blue     = Clay_Color{ 0x7a, 0xa2, 0xf7, 0xFF }; // #7aa2f7
-auto tokyo_cyan     = Clay_Color{ 0x7d, 0xcf, 0xff, 0xFF }; // #7dcfff
-auto tokyo_green    = Clay_Color{ 0x9e, 0xce, 0x6a, 0xFF }; // #9ece6a
-auto tokyo_magenta  = Clay_Color{ 0xbb, 0x9a, 0xf7, 0xFF }; // #bb9af7
-auto tokyo_purple   = Clay_Color{ 0x9d, 0x7c, 0xd8, 0xFF }; // #9d7cd8
-auto tokyo_orange   = Clay_Color{ 0xff, 0x9e, 0x64, 0xFF }; // #ff9e64
-auto tokyo_yellow   = Clay_Color{ 0xe0, 0xaf, 0x68, 0xFF }; // #e0af68
-auto tokyo_red      = Clay_Color{ 0xf7, 0x76, 0x8e, 0xFF }; // #f7768e
-auto tokyo_teal     = Clay_Color{ 0x1a, 0xbc, 0x9c, 0xFF }; // #1abc9c
-
-namespace Clay
-{
-    struct Style
-    {
-        enum class Color : uint32_t
-        {
-            BACKGROUND_PRIMARY,
-            BACKGROUND_SECONDARY,
-            TEXT,
-            TEXT_DISABLED,
-            BUTTON,
-            BUTTON_HOVERED,
-            BUTTON_ACTIVE,
-            BUTTON_DISABLED,
-            COUNT
-        };
-
-        std::array<Clay_Color, static_cast<std::size_t>( Color::COUNT )> Colors;
-
-        void InitDark()
-        {
-            Colors[(std::size_t)Color::BACKGROUND_PRIMARY]   = tokyo_bg;
-            Colors[(std::size_t)Color::BACKGROUND_SECONDARY] = tokyo_bg_storm;
-            Colors[(std::size_t)Color::TEXT]                 = tokyo_fg;
-            Colors[(std::size_t)Color::TEXT_DISABLED]        = tokyo_fg_dark;
-            Colors[(std::size_t)Color::BUTTON]               = tokyo_comment;
-            Colors[(std::size_t)Color::BUTTON_HOVERED]       = tokyo_purple;
-            Colors[(std::size_t)Color::BUTTON_DISABLED]      = tokyo_comment;
-            Colors[(std::size_t)Color::BUTTON_DISABLED].a    = 0xFA;
-        }
-    };
-} // namespace Clay
-
 struct Clay_Context
 {
     int32_t              maxElementCount;
@@ -1422,6 +1374,4 @@ struct Clay_Context
     Clay__TransitionDataInternalArray      transitionDatas;
     Clay__boolArray                        treeNodeVisited;
     Clay__charArray                        dynamicStringData;
-
-    Clay::Style Style;
 };
