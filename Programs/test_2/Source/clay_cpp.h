@@ -3,6 +3,9 @@
 #include "clay_types.h"
 namespace Clay
 {
+    void                    BeginLayout();
+    Clay_RenderCommandArray EndLayout( float dt );
+
     void OpenElement();
     void OpenElementWithId( Clay_ElementId elementId );
     void OpenTextElement( Clay_String text, Clay_TextElementConfig textConfig );
