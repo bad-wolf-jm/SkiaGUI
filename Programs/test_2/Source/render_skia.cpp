@@ -2,7 +2,9 @@
 #include "clay.h"
 #include "render_skia.h"
 #include "clay_types.h"
+#include "include/core/SkFontMetrics.h"
 #include "include/core/SkFontTypes.h"
+#include "include/core/SkScalar.h"
 #include "stdlib.h"
 #include <iostream>
 
@@ -31,7 +33,7 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     SkFont font( *typeface, fontSize );
 
     SkRect bounds;
-    font.measureText(text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
+    font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
     // // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
     // float maxTextWidth  = 0.0f;
@@ -110,7 +112,9 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
             paint.setAntiAlias( true );
             paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
             paint.setAlpha( color.a );
-            canvas->drawString( text.chars, (int)boundingBox.x, (int)boundingBox.y, font, paint );
+            SkFontMetrics metrics;
+            SkScalar      l = font.getMetrics( &metrics );
+            canvas->drawString( text.chars, (int)boundingBox.x, (int)boundingBox.y - metrics.fAscent, font, paint );
 
             break;
         }
