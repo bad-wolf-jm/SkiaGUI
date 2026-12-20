@@ -7,6 +7,7 @@
 #include "clay_cpp.cpp"
 #include "clay_debug.cpp"
 #include "clay_context.cpp"
+#include "clay_implementation.cpp"
 #include "render_skia.cpp"
 #include "test_layout.cpp"
 
@@ -113,14 +114,18 @@ int main()
     }
 #endif
 
-    int        columnWidth     = 16;
     uint64_t   totalMemorySize = Clay_MinMemorySize();
     Clay_Arena arena           = Clay_CreateArenaWithCapacityAndMemory( totalMemorySize, malloc( totalMemorySize ) );
     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width, .height = (float)height }, Clay_ErrorHandler{ HandleClayErrors } );
 
     // Tell clay how to measure text
-    Clay_SetMeasureTextFunction( Console_MeasureText, (void*)&typeface );
+    Clay_SetMeasureTextFunction( Console_MeasureText, (void *)&typeface );
     // ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
+
+    auto* ctx = Clay_GetCurrentContext();
+    ctx->Style.InitDark();
+    //Clay::Style st;
+    //st.InitDark();
 
     while( !glfwWindowShouldClose( win ) )
     {
@@ -130,6 +135,7 @@ int main()
         double xpos, ypos;
         glfwGetCursorPos( win, &xpos, &ypos );
         bool isMouseDown = false;
+
         Clay_SetLayoutDimensions( Clay_Dimensions{ (float)width, (float)height } );
         Clay_SetPointerState( Clay_Vector2{ .x = (float)xpos, .y = (float)ypos }, isMouseDown );
 

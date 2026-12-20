@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "clay_debug.h"
 #include "clay_macros.h"
 #include "clay_types.h"
 
@@ -255,12 +256,21 @@ bool                           Clay__ElementIsOffscreen( Clay_BoundingBox *bound
 bool                           Clay__MemCmp( const char *s1, const char *s2, int32_t length );
 bool                           Clay__BorderHasAnyWidth( Clay_BorderElementConfig *borderConfig );
 
+void                           Clay__InitializeEphemeralMemory( Clay_Context *context );
 Clay_LayoutElement            *Clay__GetOpenLayoutElement( void );
 Clay_ElementId                 Clay__HashNumber( const uint32_t offset, const uint32_t seed );
 Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, Clay_LayoutElement *layoutElement );
 Clay_LayoutElement            *Clay__GetParentElement( void );
 Clay__MeasureTextCacheItem    *Clay__MeasureTextCached( Clay_String *text, Clay_TextElementConfig *config );
 void                           Clay__UpdateAspectRatioBox( Clay_LayoutElement *layoutElement );
+void                           Clay__AddRenderCommand( Clay_RenderCommand renderCommand );
+void                           Clay__RenderDebugView();
+void                           Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, bool generateRenderCommands );
+void                           Clay__CloneElementsWithExitTransition();
+bool                           Clay__FloatEqual( float left, float right );
+void Clay_ApplyTransitionedPropertiesToElement( Clay_LayoutElement *currentElement, Clay_TransitionProperty properties,
+                                                Clay_TransitionData currentTransitionData, Clay_BoundingBox *boundingBox,
+                                                bool reparented );
 
 extern Clay_Color Clay__debugViewHighlightColor;
 extern uint32_t   Clay__debugViewWidth;
