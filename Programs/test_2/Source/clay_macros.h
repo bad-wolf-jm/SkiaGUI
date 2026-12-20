@@ -139,7 +139,7 @@
             array->length               = index < array->length ? array->length : index + 1;                                 \
             return &array->internalArray[index];                                                                             \
         }                                                                                                                    \
-        return NULL;                                                                                                         \
+        return nullptr;                                                                                                         \
     }                                                                                                                        \
                                                                                                                              \
     typeName *arrayName##_Set_DontTouchLength( arrayName *array, int32_t index, typeName value )                             \
@@ -149,7 +149,7 @@
             array->internalArray[index] = value;                                                                             \
             return &array->internalArray[index];                                                                             \
         }                                                                                                                    \
-        return NULL;                                                                                                         \
+        return nullptr;                                                                                                         \
     }
 
 #define CLAY__ARRAY_DEFINE( typeName, arrayName ) \
