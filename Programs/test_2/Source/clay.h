@@ -255,6 +255,13 @@ bool                           Clay__ElementIsOffscreen( Clay_BoundingBox *bound
 bool                           Clay__MemCmp( const char *s1, const char *s2, int32_t length );
 bool                           Clay__BorderHasAnyWidth( Clay_BorderElementConfig *borderConfig );
 
+Clay_LayoutElement            *Clay__GetOpenLayoutElement( void );
+Clay_ElementId                 Clay__HashNumber( const uint32_t offset, const uint32_t seed );
+Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, Clay_LayoutElement *layoutElement );
+Clay_LayoutElement            *Clay__GetParentElement( void );
+Clay__MeasureTextCacheItem    *Clay__MeasureTextCached( Clay_String *text, Clay_TextElementConfig *config );
+void                           Clay__UpdateAspectRatioBox( Clay_LayoutElement *layoutElement );
+
 extern Clay_Color Clay__debugViewHighlightColor;
 extern uint32_t   Clay__debugViewWidth;
 
