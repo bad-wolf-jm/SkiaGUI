@@ -122,7 +122,7 @@ int main()
     Clay_SetMeasureTextFunction( Console_MeasureText, (void *)&typeface );
     // ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
 
-    auto *ctx = Clay_GetCurrentContext();
+    auto *ctx = Clay::GetCurrentContext();
     //  ctx->Style.InitDark();
     // Clay::Style st;
     // st.InitDark();

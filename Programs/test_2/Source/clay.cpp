@@ -3571,9 +3571,9 @@ void Clay_OnHover( void ( *onHoverFunction )( Clay_ElementId elementId, Clay_Poi
 }
 
 bool Clay_PointerOver( Clay_ElementId elementId )
-{  
+{
     // TODO return priority for separating multiple results
-    Clay_Context *context = Clay_GetCurrentContext();
+    Clay_Context *context = Clay::GetCurrentContext();
     for( int32_t i = 0; i < context->pointerOverIds.length; ++i )
     {
         if( Clay_ElementIdArray_Get( &context->pointerOverIds, i )->id == elementId.id )

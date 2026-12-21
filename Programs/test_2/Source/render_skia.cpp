@@ -8,12 +8,9 @@
 #include "stdlib.h"
 #include <iostream>
 
-<<<<<<< HEAD
-=======
 #include "include/core/SkFont.h"
 #include "include/core/SkTypeface.h"
 #include <include/core/SkCanvas.h>
->>>>>>> 1b7a5b2 (Text measurements)
 #include <include/core/SkRRect.h>
 #include <include/core/SkFont.h>
 

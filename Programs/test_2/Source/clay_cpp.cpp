@@ -1,12 +1,13 @@
 #include "clay_cpp.h"
 #include "clay.h"
+#include "clay_context.h"
 
 extern Clay_Vector2 ( *Clay__QueryScrollOffset )( uint32_t elementId, void *userData );
 namespace Clay
 {
     void BeginLayout( void )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         Clay__InitializeEphemeralMemory( context );
         context->generation++;
         context->dynamicElementIndex = 0;
@@ -29,7 +30,7 @@ namespace Clay
 
     void OpenElement( void )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         if( context->layoutElements.length == context->layoutElements.capacity - 1 || context->booleanWarnings.maxElementsExceeded )
         {
             context->booleanWarnings.maxElementsExceeded = true;
@@ -62,7 +63,7 @@ namespace Clay
 
     void OpenElementWithId( Clay_ElementId elementId )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         if( context->layoutElements.length == context->layoutElements.capacity - 1 || context->booleanWarnings.maxElementsExceeded )
         {
             context->booleanWarnings.maxElementsExceeded = true;
@@ -88,7 +89,7 @@ namespace Clay
 
     void OpenTextElement( Clay_String text, Clay_TextElementConfig textConfig )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         if( context->layoutElements.length == context->layoutElements.capacity - 1 || context->booleanWarnings.maxElementsExceeded )
         {
             context->booleanWarnings.maxElementsExceeded = true;
@@ -129,7 +130,7 @@ namespace Clay
 
     void ConfigureOpenElementPtr( const Clay_ElementDeclaration *declaration )
     {
-        Clay_Context       *context           = Clay_GetCurrentContext();
+        Clay_Context       *context           = Clay::GetCurrentContext();
         Clay_LayoutElement *openLayoutElement = Clay__GetOpenLayoutElement();
         openLayoutElement->config             = *declaration;
         if( ( declaration->layout.sizing.width.type == CLAY__SIZING_TYPE_PERCENT &&
@@ -285,7 +286,7 @@ namespace Clay
 
     void CloseElement( void )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         if( context->booleanWarnings.maxElementsExceeded )
         {
             return;
@@ -434,7 +435,7 @@ namespace Clay
 
     Clay_RenderCommandArray EndLayout( float deltaTime )
     {
-        Clay_Context *context = Clay_GetCurrentContext();
+        Clay_Context *context = Clay::GetCurrentContext();
         Clay__CloseElement();
 
         if( context->openLayoutElementStack.length > 1 )

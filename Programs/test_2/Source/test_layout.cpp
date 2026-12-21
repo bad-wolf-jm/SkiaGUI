@@ -30,7 +30,7 @@ auto FOREGROUND         = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF };
 
 Clay_RenderCommandArray test_layout()
 {
-    auto *context = Clay_GetCurrentContext();
+    auto *context = Clay::GetCurrentContext();
     Clay::BeginLayout();
     Clay_Sizing layoutExpand = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
 
