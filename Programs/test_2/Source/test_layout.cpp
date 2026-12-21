@@ -1,6 +1,7 @@
 #include "test_layout.h"
 
 #include "clay.h"
+#include "clay_context.h"
 #include "clay_cpp.h"
 #include "clay_types.h"
 #include <array>
@@ -30,7 +31,8 @@ auto FOREGROUND         = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF };
 
 Clay_RenderCommandArray test_layout()
 {
-    auto *context = Clay::GetCurrentContext();
+    const int32_t default_font_size = 15;
+
     Clay::BeginLayout();
     Clay_Sizing layoutExpand = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
 
@@ -54,19 +56,19 @@ Clay_RenderCommandArray test_layout()
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "FOO" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "FOO" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
             Clay::CloseElement();
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "FOOBAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "FOOBAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
             Clay::CloseElement();
 
             Clay::OpenElement();
             Clay::ConfigureOpenElement(
                 { .layout          = sidebarButtonLayout,
                   .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "BAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
+            Clay::OpenTextElement( CLAY_STRING( "BAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
             Clay::CloseElement();
         }
         Clay::CloseElement();
@@ -90,14 +92,16 @@ Clay_RenderCommandArray test_layout()
                 Clay::ConfigureOpenElement(
                     { .layout          = sidebarButtonLayout,
                       .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement( CLAY_STRING( "Text" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
+                Clay::OpenTextElement( CLAY_STRING( "Text" ),
+                                       { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
                 Clay::CloseElement();
 
                 Clay::OpenElement();
                 Clay::ConfigureOpenElement(
                     { .layout          = sidebarButtonLayout,
                       .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-                Clay::OpenTextElement( CLAY_STRING( "Buttons" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = 10 } );
+                Clay::OpenTextElement( CLAY_STRING( "Buttons" ),
+                                       { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
                 Clay::CloseElement();
             }
             Clay::CloseElement();

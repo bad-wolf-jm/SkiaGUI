@@ -4,9 +4,9 @@
 #include "test_layout.h"
 
 #include "clay.cpp"
+#include "clay_context.cpp"
 #include "clay_cpp.cpp"
 #include "clay_debug.cpp"
-#include "clay_context.cpp"
 #include "clay_implementation.cpp"
 #include "render_skia.cpp"
 #include "test_layout.cpp"
@@ -39,7 +39,7 @@
 #if defined( _WIN32 )
 // #    include "font_find_windows.h"
 // #    include "font_find_windows.cpp"
-#include "include/ports/SkTypeface_win.h"
+#    include "include/ports/SkTypeface_win.h"
 #endif
 
 void HandleClayErrors( Clay_ErrorData errorData )
@@ -103,14 +103,15 @@ int main()
     if( typeface == nullptr )
         std::cout << "font not found" << std::endl;
 #else
-    std::wstring font_name = L"Consolas";
+    std::wstring     font_name = L"Consolas";
     SkFontStyle      fontstyle( 300, 5, SkFontStyle::kUpright_Slant );
     sk_sp<SkFontMgr> fm = SkFontMgr_New_DirectWrite();
-    typeface = fm->makeFromFile( "C:\\Users\\jalbert\\AppData\\Local\\Microsoft\\Windows\\Fonts\\JetBrainsMonoNLNerdFont-Medium.ttf",0 );
+    typeface =
+        fm->makeFromFile( "C:\\Users\\jalbert\\AppData\\Local\\Microsoft\\Windows\\Fonts\\JetBrainsMonoNLNerdFont-Medium.ttf", 0 );
     if( typeface == nullptr )
     {
         std::cout << "font not found" << std::endl;
-        typeface            = fm->matchFamilyStyle( "Consolas", fontstyle );
+        typeface = fm->matchFamilyStyle( "Consolas", fontstyle );
     }
 #endif
 
