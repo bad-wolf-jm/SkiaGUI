@@ -1,8 +1,4 @@
 
-if (MSVC)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-endif()
-
 add_executable(test_2
     Source/main.cpp
     # Source/render_skia.cpp

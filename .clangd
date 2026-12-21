@@ -1,4 +1,4 @@
 CompileFlags:
-   CompilationDatabase: Build/Debug
+   CompilationDatabase: Build/Release
    Add: [-std=c++20]
 

@@ -54,7 +54,7 @@ std::list<std::string> get_font_paths( std::wstring const &family_name, bool is_
     }
 
     IDWriteFont       *matching_font;
-    DWRITE_FONT_WEIGHT weight = is_bold ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_REGULAR;
+    DWRITE_FONT_WEIGHT weight = is_bold ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_MEDIUM;
     DWRITE_FONT_STYLE  style  = is_italic ? DWRITE_FONT_STYLE_ITALIC : DWRITE_FONT_STYLE_NORMAL;
 
     hr = font_family->GetFirstMatchingFont( weight, DWRITE_FONT_STRETCH_NORMAL, style, &matching_font );

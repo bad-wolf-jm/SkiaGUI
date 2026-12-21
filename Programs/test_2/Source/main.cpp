@@ -35,7 +35,9 @@
 // #include "include/ports/SkFontMgr_fontconfig.h"
 
 #if defined( _WIN32 )
-#    include "font_find_windows.h"
+// #    include "font_find_windows.h"
+// #    include "font_find_windows.cpp"
+#include "include/ports/SkTypeface_win.h"
 #endif
 
 void HandleClayErrors( Clay_ErrorData errorData )
@@ -99,18 +101,15 @@ int main()
     if( typeface == nullptr )
         std::cout << "font not found" << std::endl;
 #else
-    std::wstring font_name = L"JetBrainsMonoNL Nerd Font";
-
-    auto font_normal      = get_font_paths( font_name, false, false ).front();
-    auto font_bold        = get_font_paths( font_name, true, false ).front();
-    auto font_italic      = get_font_paths( font_name, false, true ).front();
-    auto font_bold_italic = get_font_paths( font_name, true, true ).front();
-
-    sk_sp<SkFontMgr> fm = SkFontMgr::RefEmpty();
-    // typeface            = fm->( "JetBrainsMono Nerd Font Mono", fontstyle );
-    typeface = fm->makeFromFile( font_normal.c_str() );
+    std::wstring font_name = L"Consolas";
+    SkFontStyle      fontstyle( 300, 5, SkFontStyle::kUpright_Slant );
+    sk_sp<SkFontMgr> fm = SkFontMgr_New_DirectWrite();
+    typeface = fm->makeFromFile( "C:\\Users\\jalbert\\AppData\\Local\\Microsoft\\Windows\\Fonts\\JetBrainsMonoNLNerdFont-Medium.ttf",0 );
     if( typeface == nullptr )
+    {
         std::cout << "font not found" << std::endl;
+        typeface            = fm->matchFamilyStyle( "Consolas", fontstyle );
+    }
 #endif
 
     int        columnWidth     = 16;
