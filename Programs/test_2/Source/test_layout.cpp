@@ -29,6 +29,8 @@ auto BACKGROUND_SIDEBAR = Clay_Color{ 0x1f, 0x1b, 0x26, 0xFF };
 auto BACKGROUND_CONTENT = Clay_Color{ 0x1a, 0x1b, 0x26, 0xFF };
 auto FOREGROUND         = Clay_Color{ 0xc0, 0xca, 0xf5, 0xFF };
 
+bool is_transmitting = false;
+
 Clay_RenderCommandArray test_layout()
 {
     const int32_t default_font_size = 15;
@@ -41,8 +43,8 @@ Clay_RenderCommandArray test_layout()
     Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "OuterContainer" ), 0 ) );
     Clay::ConfigureOpenElement( Clay_ElementDeclaration{ .layout = layout_0, .backgroundColor = Clay_Color{ 255, 61, 51, 255 } } );
     {
-        auto layout_1 = Clay_LayoutConfig{ .sizing          = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 35 ) },
-                                           .padding         = { 0, 0, 10, 10 },
+        auto layout_1 = Clay_LayoutConfig{ .sizing          = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 75 ) },
+                                           .padding         = { 0, 0, 0, 0 },
                                            .childGap        = 0,
                                            .childAlignment  = { .y = CLAY_ALIGN_Y_CENTER },
                                            .layoutDirection = CLAY_LEFT_TO_RIGHT };
@@ -50,26 +52,87 @@ Clay_RenderCommandArray test_layout()
         Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "HeaderBar" ), 0 ) );
         Clay::ConfigureOpenElement( Clay_ElementDeclaration{ .layout = layout_1, .backgroundColor = BACKGROUND_HEADER } );
         {
-            Clay_LayoutConfig sidebarButtonLayout = { .sizing  = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) },
-                                                      .padding = CLAY_PADDING_ALL( 56 ),
-                                                      .childAlignment = { .y = CLAY_ALIGN_Y_CENTER } };
-
             Clay::OpenElement();
-            Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "FOO" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay_LayoutConfig xmit_button_layout{};
+            xmit_button_layout.sizing         = { .width = CLAY_SIZING_FIXED( 100 ), .height = CLAY_SIZING_GROW( 0 ) };
+            xmit_button_layout.padding        = CLAY_PADDING_ALL( 10 );
+            xmit_button_layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+            Clay_ElementDeclaration xmit_button_decl{};
+            xmit_button_decl.layout = xmit_button_layout;
+            if( is_transmitting )
+                xmit_button_decl.backgroundColor = tokyo_red;
+            else
+                xmit_button_decl.backgroundColor = tokyo_green;
+            Clay::ConfigureOpenElement( xmit_button_decl );
+            Clay_TextElementConfig xmit_button_text{};
+            if( is_transmitting )
+                xmit_button_text.textColor = tokyo_fg;
+            else
+                xmit_button_text.textColor = tokyo_bg;
+            xmit_button_text.fontId   = 0;
+            xmit_button_text.fontSize = default_font_size;
+            auto const text_stby      = CLAY_STRING( "XMIT" );
+            auto const text_xmit      = CLAY_STRING( "STBY" );
+            if( is_transmitting )
+                Clay::OpenTextElement( text_xmit, xmit_button_text );
+            else
+                Clay::OpenTextElement( text_stby, xmit_button_text );
             Clay::CloseElement();
 
             Clay::OpenElement();
-            Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "FOOBAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 10 );
+            _layout.childGap        = 5;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT,
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "SCAN" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "[" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "000000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "]" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
             Clay::CloseElement();
 
             Clay::OpenElement();
-            Clay::ConfigureOpenElement(
-                { .layout          = sidebarButtonLayout,
-                  .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
-            Clay::OpenTextElement( CLAY_STRING( "BAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay_LayoutConfig _layout_1{};
+            _layout_1.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout_1.padding         = CLAY_PADDING_ALL( 10 );
+            _layout_1.childGap        = 5;
+            _layout_1.layoutDirection = CLAY_LEFT_TO_RIGHT,
+            _layout_1.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "LAT:" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
             Clay::CloseElement();
+
+            Clay::OpenElement();
+            Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "LON:" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::CloseElement();
+
+            Clay::OpenElement();
+            Clay_LayoutConfig _layout_2{};
+            _layout_2.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout_2.padding         = CLAY_PADDING_ALL( 10 );
+            _layout_2.childGap        = 5;
+            _layout_2.layoutDirection = CLAY_LEFT_TO_RIGHT,
+            _layout_2.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout_2, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00-00-0000T00:00:00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::CloseElement();
+
+            // Clay::OpenElement();
+            // Clay::ConfigureOpenElement( { .layout = sidebarButtonLayout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            // Clay::OpenTextElement( CLAY_STRING( "FOOBAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size }
+            // ); Clay::CloseElement();
+
+            // Clay::OpenElement();
+            // Clay::ConfigureOpenElement(
+            //     { .layout          = sidebarButtonLayout,
+            //       .backgroundColor = Clay_Hovered() ? Clay_Color{ 220, 120, 120, 255 } : Clay_Color{ 0, 0, 0, 0 } } );
+            // Clay::OpenTextElement( CLAY_STRING( "BAR" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            // Clay::CloseElement();
         }
         Clay::CloseElement();
 
