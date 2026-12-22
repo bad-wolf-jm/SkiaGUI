@@ -1,18 +1,17 @@
 
-#include "clay.h"
 #include "render_skia.h"
+#include "clay.h"
 #include "clay_types.h"
 #include "include/core/SkFontMetrics.h"
 #include "include/core/SkFontTypes.h"
 #include "include/core/SkScalar.h"
 #include "stdlib.h"
-#include <iostream>
 
 #include "include/core/SkFont.h"
 #include "include/core/SkTypeface.h"
 #include <include/core/SkCanvas.h>
-#include <include/core/SkRRect.h>
 #include <include/core/SkFont.h>
+#include <include/core/SkRRect.h>
 
 bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 {
@@ -31,26 +30,6 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
 
     SkRect bounds;
     font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
-
-    // // TODO this function is very wrong, it measures in characters, I have no idea what is the size in pixels
-    // float maxTextWidth  = 0.0f;
-    // float lineTextWidth = 0;
-
-    // float textHeight = 1;
-
-    // for( int i = 0; i < text.length; ++i )
-    // {
-    //     if( text.chars[i] == '\n' )
-    //     {
-    //         maxTextWidth  = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
-    //         lineTextWidth = 0;
-    //         textHeight++;
-    //         continue;
-    //     }
-    //     lineTextWidth++;
-    // }
-
-    // maxTextWidth = maxTextWidth > lineTextWidth ? maxTextWidth : lineTextWidth;
 
     textSize.width  = bounds.width();
     textSize.height = bounds.height();
@@ -110,7 +89,7 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
             paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
             paint.setAlpha( color.a );
             SkFontMetrics metrics;
-            SkScalar      l = font.getMetrics( &metrics );
+            SkScalar      _ = font.getMetrics( &metrics );
             canvas->drawString( text.chars, (int)boundingBox.x, (int)boundingBox.y - metrics.fAscent, font, paint );
 
             break;
