@@ -71,7 +71,7 @@ int main()
     glfwWindowHint( GLFW_DEPTH_BITS, 0 );
     glfwWindowHint( GLFW_STENCIL_BITS, 0 );
 
-    GLFWwindow *win = glfwCreateWindow( 960, 640, "Skia+GLFW", NULL, NULL );
+    GLFWwindow *win = glfwCreateWindow( 1900, 1000, "Skia+GLFW", NULL, NULL );
     if( !win )
     {
         glfwTerminate();
