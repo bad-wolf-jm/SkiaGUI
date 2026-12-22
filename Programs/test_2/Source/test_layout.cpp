@@ -276,7 +276,7 @@ Clay_RenderCommandArray test_layout()
                 Clay_LayoutConfig _layout{};
                 _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_FIT( 0 ) };
                 _layout.padding         = CLAY_PADDING_ALL( 0 );
-                _layout.childGap        = 10;
+                _layout.childGap        = 30;
                 _layout.layoutDirection = CLAY_LEFT_TO_RIGHT,
                 _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
                 Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
