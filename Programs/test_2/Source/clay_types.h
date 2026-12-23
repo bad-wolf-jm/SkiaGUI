@@ -79,7 +79,7 @@ bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacit
 //     bool   *internalArray;
 // } Clay__boolArraySlice;
 
-bool bool_DEFAULT = {};
+bool bool_DEFAULT = Clay::DEFAULT<bool>;
 // Clay::Array<bool> Clay__boolArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // bool           *Clay__boolArray_Get( Clay::Array<bool> *array, int32_t index );
 // bool            Clay__boolArray_GetValue( Clay::Array<bool> *array, int32_t index );

@@ -190,8 +190,8 @@ namespace Clay
                 }
                 int32_t currentElementIndex =
                     Clay::Array_GetValue( &context->openLayoutElementStack, context->openLayoutElementStack.length - 1 );
-                Clay::Array_Set( &context->layoutElementClipElementIds, currentElementIndex, clipElementId );
-                Clay::Array_Add( &context->openClipElementStack, clipElementId );
+                Clay::Array_Set( &context->layoutElementClipElementIds, currentElementIndex, (int32_t)clipElementId );
+                Clay::Array_Add( &context->openClipElementStack, (int32_t)clipElementId );
                 Clay::Array_Add( &context->layoutElementTreeRoots,
                                  CLAY__INIT( Clay__LayoutElementTreeRoot ){
                                      .layoutElementIndex = Clay::Array_GetValue( &context->openLayoutElementStack,
@@ -426,7 +426,7 @@ namespace Clay
         }
     }
 
-    Clay_RenderCommandArray EndLayout( float deltaTime )
+    Clay::Array<Clay_RenderCommand> EndLayout( float deltaTime )
     {
         Clay_Context *context = Clay::GetCurrentContext();
         Clay__CloseElement();
@@ -457,8 +457,8 @@ namespace Clay
             }
         }
 
-        Clay__int32_tArray elementIdsToRemoveTransitions = context->reusableElementIndexBuffer;
-        elementIdsToRemoveTransitions.length             = 0;
+        auto elementIdsToRemoveTransitions   = context->reusableElementIndexBuffer;
+        elementIdsToRemoveTransitions.length = 0;
 
         for( int i = 0; i < context->transitionDatas.length; ++i )
         {
@@ -505,10 +505,10 @@ namespace Clay
                         // Below this line runs every frame while element is exiting -----------
 
                         // Clone the entire subtree back into the main UI layout tree
-                        Clay__int32_tArray bfsBuffer = context->openLayoutElementStack;
-                        bfsBuffer.length             = 0;
-                        data->elementThisFrame       = Clay::Array_Add( &context->layoutElements, *data->elementThisFrame );
-                        int32_t exitingElementIndex  = data->elementThisFrame - context->layoutElements.internalArray;
+                        auto bfsBuffer              = context->openLayoutElementStack;
+                        bfsBuffer.length            = 0;
+                        data->elementThisFrame      = Clay::Array_Add( &context->layoutElements, *data->elementThisFrame );
+                        int32_t exitingElementIndex = data->elementThisFrame - context->layoutElements.internalArray;
                         Clay::Array_Add( &context->layoutElementIdStrings,
                                          *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, exitingElementIndex ) );
                         Clay::Array_Add( &context->layoutElementClipElementIds,
@@ -537,7 +537,7 @@ namespace Clay
                                         // Remove any nested transitions inside exiting trees
                                         if( !childElement->isTextElement && childElement->config.transition.handler )
                                         {
-                                            Clay::Array_Add( &elementIdsToRemoveTransitions, childElement->id );
+                                            Clay::Array_Add( &elementIdsToRemoveTransitions, (int32_t)childElement->id );
                                         }
                                         int32_t             childElementIndex = childElement - context->layoutElements.internalArray;
                                         Clay_LayoutElement *newChildElement =

@@ -99,7 +99,10 @@ Clay::Array<Clay_RenderCommand> test_layout()
                 Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
                 Clay::OpenTextElement( CLAY_STRING( "XTRACKER" ),
                                        { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-                Text( FOREGROUND, default_font_size, "V{}.{}.{}", 12, 0, 0 );
+                int major = 12;
+                int minor = 0;
+                int rev   = 0;
+                Text( FOREGROUND, default_font_size, "V{}.{}.{}", major, minor, rev );
             }
             Clay::CloseElement();
 

@@ -2,6 +2,8 @@
 #include "clay_context.h"
 #include "clay_debug.h"
 #include "clay_types.h"
+#include <iostream>
+#include <string_view>
 
 Clay_LayoutConfig CLAY_LAYOUT_DEFAULT = CLAY__DEFAULT_STRUCT;
 
@@ -543,10 +545,12 @@ Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, C
     { // Just replace collision, not a big deal - leave it up to the end user
         Clay_LayoutElementHashMapItem *hashItem = Clay::Array_Get( &context->layoutElementsHashMapInternal, hashItemIndex );
         if( hashItem->elementId.id == elementId.id )
-        { // Collision - resolve based on generation
+        { 
+            // Collision - resolve based on generation
             item.nextIndex = hashItem->nextIndex;
             if( hashItem->generation <= context->generation )
-            { // First collision - assume this is the "same" element
+            {
+                // First collision - assume this is the "same" element
                 hashItem->appearedThisFrame = hashItem->generation < context->generation;
                 hashItem->elementId     = elementId; // Make sure to copy this across. If the stringId reference has changed, we should
                                                      // update the hash item to use the new one.
@@ -557,7 +561,9 @@ Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, C
                 hashItem->hoverFunctionUserData = 0;
             }
             else
-            { // Multiple collisions this frame - two elements have the same ID
+            {
+                // Multiple collisions this frame - two elements have the same ID
+                // std::cout << std::string_view(elementId.stringId.chars, elementId.stringId.length) << std::endl;
                 context->errorHandler.errorHandlerFunction( CLAY__INIT( Clay_ErrorData ){
                     .errorType = CLAY_ERROR_TYPE_DUPLICATE_ID,
                     .errorText = CLAY_STRING( "An element with this ID was already previously declared during this layout." ),
@@ -3078,9 +3084,8 @@ Clay::Array<Clay_RenderCommand> Clay_EndLayout( float deltaTime )
                     int32_t exitingElementIndex    = data->elementThisFrame - context->layoutElements.internalArray;
                     Clay::Array_Add( &context->layoutElementIdStrings,
                                      *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, exitingElementIndex ) );
-                    Clay::Array_Add(
-                        &context->layoutElementClipElementIds,
-                        *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds, exitingElementIndex ) );
+                    Clay::Array_Add( &context->layoutElementClipElementIds,
+                                     *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds, exitingElementIndex ) );
                     Clay::Array_Add( &bfsBuffer, exitingElementIndex );
                     int32_t bufferIndex = 0;
                     while( bufferIndex < bfsBuffer.length )
@@ -3105,16 +3110,16 @@ Clay::Array<Clay_RenderCommand> Clay_EndLayout( float deltaTime )
                                     // Remove any nested transitions inside exiting trees
                                     if( !childElement->isTextElement && childElement->config.transition.handler )
                                     {
-                                        Clay::Array_Add( &elementIdsToRemoveTransitions, childElement->id );
+                                        Clay::Array_Add( &elementIdsToRemoveTransitions, (int32_t)childElement->id );
                                     }
                                     int32_t             childElementIndex = childElement - context->layoutElements.internalArray;
                                     Clay_LayoutElement *newChildElement   = Clay::Array_Add( &context->layoutElements, *childElement );
                                     Clay::Array_Add(
                                         &context->layoutElementIdStrings,
                                         *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, childElementIndex ) );
-                                    Clay::Array_Add( &context->layoutElementClipElementIds,
-                                                     *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds,
-                                                                                           childElementIndex ) );
+                                    Clay::Array_Add(
+                                        &context->layoutElementClipElementIds,
+                                        *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds, childElementIndex ) );
                                     Clay::Array_Add( &bfsBuffer, context->layoutElements.length - 1 );
                                     if( newChildElement->isTextElement )
                                     {

@@ -44,7 +44,7 @@
 
 void HandleClayErrors( Clay_ErrorData errorData )
 {
-    printf( "%s", errorData.errorText.chars );
+    printf( "%s\n", errorData.errorText.chars );
 }
 
 GrGLFramebufferInfo    fbInfo;
