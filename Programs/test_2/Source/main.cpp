@@ -4,10 +4,10 @@
 #include "test_layout.h"
 
 #include "clay.cpp"
+#include "clay_array.cpp"
 #include "clay_context.cpp"
 #include "clay_cpp.cpp"
 #include "clay_debug.cpp"
-// #include "clay_implementation.cpp"
 #include "render_skia.cpp"
 #include "test_layout.cpp"
 

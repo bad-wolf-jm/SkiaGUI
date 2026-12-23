@@ -5,7 +5,7 @@
 #include <iostream>
 #include <string_view>
 
-Clay_LayoutConfig CLAY_LAYOUT_DEFAULT = CLAY__DEFAULT_STRUCT;
+Clay_LayoutConfig CLAY_LAYOUT_DEFAULT = {};
 
 // Clay_Context *Clay::GetCurrentContext();
 int32_t Clay__defaultMaxElementCount              = 8192;
@@ -18,7 +18,7 @@ void Clay__ErrorHandlerFunctionDefault( Clay_ErrorData errorText )
 
 Clay_String   CLAY__SPACECHAR       = { .length = 1, .chars = " " };
 Clay_String   CLAY__STRING_DEFAULT  = { .length = 0, .chars = nullptr };
-Clay__Warning CLAY__WARNING_DEFAULT = CLAY__DEFAULT_STRUCT;
+Clay__Warning CLAY__WARNING_DEFAULT = {};
 
 Clay_Context *Clay__Context_Allocate_Arena( Clay_Arena *arena )
 {
@@ -334,7 +334,7 @@ Clay__MeasureTextCacheItem *Clay__MeasureTextCached( Clay_String *text, Clay_Tex
                                           "Clay_SetMeasureTextFunction(), or passed a nullptr function pointer by mistake." ),
                 .userData  = context->errorHandler.userData } );
         }
-        return &Clay__MeasureTextCacheItem_DEFAULT;
+        return &Clay::DEFAULT<Clay__MeasureTextCacheItem>;
     }
     uint32_t id                   = Clay__HashStringContentsWithConfig( text, config );
     uint32_t hashBucket           = id % ( context->maxMeasureTextCacheWordCount / 32 );
@@ -407,7 +407,7 @@ Clay__MeasureTextCacheItem *Clay__MeasureTextCached( Clay_String *text, Clay_Tex
                     .userData  = context->errorHandler.userData } );
                 context->booleanWarnings.maxTextMeasureCacheExceeded = true;
             }
-            return &Clay__MeasureTextCacheItem_DEFAULT;
+            return &Clay::DEFAULT<Clay__MeasureTextCacheItem>;
         }
         measured     = Clay::Array_Add( &context->measureTextHashMapInternal, newCacheItem );
         newItemIndex = context->measureTextHashMapInternal.length - 1;
@@ -439,13 +439,13 @@ Clay__MeasureTextCacheItem *Clay__MeasureTextCached( Clay_String *text, Clay_Tex
                     .userData = context->errorHandler.userData } );
                 context->booleanWarnings.maxTextMeasureCacheExceeded = true;
             }
-            return &Clay__MeasureTextCacheItem_DEFAULT;
+            return &Clay::DEFAULT<Clay__MeasureTextCacheItem>;
         }
         char current = text->chars[end];
         if( current == ' ' || current == '\n' )
         {
             int32_t         length     = end - start;
-            Clay_Dimensions dimensions = CLAY__DEFAULT_STRUCT;
+            Clay_Dimensions dimensions = {};
             if( length > 0 )
             {
                 dimensions = Clay__MeasureText(
@@ -542,7 +542,8 @@ Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, C
     int32_t                       hashItemPrevious = -1;
     int32_t                       hashItemIndex    = context->layoutElementsHashMap.internalArray[hashBucket];
     while( hashItemIndex != -1 )
-    { // Just replace collision, not a big deal - leave it up to the end user
+    { 
+        // Just replace collision, not a big deal - leave it up to the end user
         Clay_LayoutElementHashMapItem *hashItem = Clay::Array_Get( &context->layoutElementsHashMapInternal, hashItemIndex );
         if( hashItem->elementId.id == elementId.id )
         { 
@@ -562,8 +563,8 @@ Clay_LayoutElementHashMapItem *Clay__AddHashMapItem( Clay_ElementId elementId, C
             }
             else
             {
-                // Multiple collisions this frame - two elements have the same ID
-                // std::cout << std::string_view(elementId.stringId.chars, elementId.stringId.length) << std::endl;
+                // // Multiple collisions this frame - two elements have the same ID
+                // std::cout << elementId.id << std::endl;
                 context->errorHandler.errorHandlerFunction( CLAY__INIT( Clay_ErrorData ){
                     .errorType = CLAY_ERROR_TYPE_DUPLICATE_ID,
                     .errorText = CLAY_STRING( "An element with this ID was already previously declared during this layout." ),
@@ -616,7 +617,9 @@ Clay_LayoutElementHashMapItem *Clay__GetHashMapItem( uint32_t id )
         }
         elementIndex = hashEntry->nextIndex;
     }
-    return &Clay_LayoutElementHashMapItem_DEFAULT;
+
+    // std::cout << "&Clay::DEFAULT<Clay_LayoutElementHashMapItem>" << std::endl;
+    return &Clay::DEFAULT<Clay_LayoutElementHashMapItem>;
 }
 
 void Clay__UpdateAspectRatioBox( Clay_LayoutElement *layoutElement )
@@ -868,7 +871,7 @@ void Clay__OpenElement( void )
         context->booleanWarnings.maxElementsExceeded = true;
         return;
     }
-    Clay_LayoutElement  layoutElement     = CLAY__DEFAULT_STRUCT;
+    Clay_LayoutElement  layoutElement     = {};
     Clay_LayoutElement *openLayoutElement = Clay::Array_Add( &context->layoutElements, layoutElement );
     Clay::Array_Add( &context->openLayoutElementStack, context->layoutElements.length - 1 );
     // Generate an ID
@@ -899,7 +902,7 @@ void Clay__OpenElementWithId( Clay_ElementId elementId )
         context->booleanWarnings.maxElementsExceeded = true;
         return;
     }
-    Clay_LayoutElement layoutElement      = CLAY__DEFAULT_STRUCT;
+    Clay_LayoutElement layoutElement      = {};
     layoutElement.id                      = elementId.id;
     Clay_LayoutElement *openLayoutElement = Clay::Array_Add( &context->layoutElements, layoutElement );
     Clay::Array_Add( &context->openLayoutElementStack, context->layoutElements.length - 1 );
@@ -993,7 +996,7 @@ void Clay__ConfigureOpenElementPtr( const Clay_ElementDeclaration *declaration )
             else if( declaration->floating.attachTo == CLAY_ATTACH_TO_ELEMENT_WITH_ID )
             {
                 Clay_LayoutElementHashMapItem *parentItem = Clay__GetHashMapItem( floatingConfig->parentId );
-                if( parentItem == &Clay_LayoutElementHashMapItem_DEFAULT )
+                if( parentItem == &Clay::DEFAULT<Clay_LayoutElementHashMapItem> )
                 {
                     context->errorHandler.errorHandlerFunction( CLAY__INIT( Clay_ErrorData ){
                         .errorType = CLAY_ERROR_TYPE_FLOATING_CONTAINER_PARENT_NOT_FOUND,
@@ -1191,7 +1194,7 @@ void Clay__SizeContainersAlongAxis( bool xAxis, float deltaTime, Clay::Array<int
         {
             Clay_FloatingElementConfig    *floatingElementConfig = &rootElement->config.floating;
             Clay_LayoutElementHashMapItem *parentItem            = Clay__GetHashMapItem( floatingElementConfig->parentId );
-            if( parentItem && parentItem != &Clay_LayoutElementHashMapItem_DEFAULT )
+            if( parentItem && parentItem != &Clay::DEFAULT<Clay_LayoutElementHashMapItem> )
             {
                 Clay_LayoutElement *parentLayoutElement = parentItem->layoutElement;
                 switch( rootElement->config.layout.sizing.width.type )
@@ -1732,7 +1735,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
         dfsBuffer.length                                 = 0;
         Clay__LayoutElementTreeRoot   *root              = Clay::Array_Get( &context->layoutElementTreeRoots, rootIndex );
         Clay_LayoutElement            *rootElement       = Clay::Array_Get( &context->layoutElements, (int)root->layoutElementIndex );
-        Clay_Vector2                   rootPosition      = CLAY__DEFAULT_STRUCT;
+        Clay_Vector2                   rootPosition      = {};
         Clay_LayoutElementHashMapItem *parentHashMapItem = Clay__GetHashMapItem( root->parentId );
         // Position root floating containers
         if( rootElement->config.floating.attachTo != CLAY_ATTACH_TO_NONE && parentHashMapItem )
@@ -1741,7 +1744,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             Clay_Dimensions             rootDimensions    = rootElement->dimensions;
             Clay_BoundingBox            parentBoundingBox = parentHashMapItem->boundingBox;
             // Set X position
-            Clay_Vector2 targetAttachPosition = CLAY__DEFAULT_STRUCT;
+            Clay_Vector2 targetAttachPosition = {};
             switch( config->attachPoints.parent )
             {
             case CLAY_ATTACH_POINT_LEFT_TOP:
@@ -1859,7 +1862,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             Clay__LayoutElementTreeNode *currentElementTreeNode = Clay::Array_Get( &dfsBuffer, (int)dfsBuffer.length - 1 );
             Clay_LayoutElement          *currentElement         = currentElementTreeNode->layoutElement;
             Clay_LayoutConfig *layoutConfig = currentElement->isTextElement ? &CLAY_LAYOUT_DEFAULT : &currentElement->config.layout;
-            Clay_Vector2       scrollOffset = CLAY__DEFAULT_STRUCT;
+            Clay_Vector2       scrollOffset = {};
 
             // DFS is returning back upwards
             if( context->treeNodeVisited.internalArray[dfsBuffer.length - 1] )
@@ -1885,7 +1888,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
                                 scrollOffset = currentElement->config.clip.childOffset;
                                 if( context->externalScrollHandlingEnabled )
                                 {
-                                    scrollOffset = CLAY__INIT( Clay_Vector2 ) CLAY__DEFAULT_STRUCT;
+                                    scrollOffset = CLAY__INIT( Clay_Vector2 ) {};
                                 }
                                 break;
                             }
@@ -2050,7 +2053,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
                             scrollOffset         = currentElement->config.clip.childOffset;
                             if( context->externalScrollHandlingEnabled )
                             {
-                                scrollOffset = CLAY__INIT( Clay_Vector2 ) CLAY__DEFAULT_STRUCT;
+                                scrollOffset = CLAY__INIT( Clay_Vector2 ) {};
                             }
                             break;
                         }
@@ -2699,7 +2702,7 @@ Clay_Vector2 Clay_GetScrollOffset( void )
     Clay_Context *context = Clay::GetCurrentContext();
     if( context->booleanWarnings.maxElementsExceeded )
     {
-        return CLAY__INIT( Clay_Vector2 ) CLAY__DEFAULT_STRUCT;
+        return CLAY__INIT( Clay_Vector2 ) {};
     }
     Clay_LayoutElement *openLayoutElement = Clay__GetOpenLayoutElement();
     for( int32_t i = 0; i < context->scrollContainerDatas.length; i++ )
@@ -2710,7 +2713,7 @@ Clay_Vector2 Clay_GetScrollOffset( void )
             return mapping->scrollPosition;
         }
     }
-    return CLAY__INIT( Clay_Vector2 ) CLAY__DEFAULT_STRUCT;
+    return CLAY__INIT( Clay_Vector2 ) {};
 }
 
 void Clay_UpdateScrollContainers( bool enableDragScrolling, Clay_Vector2 scrollDelta, float deltaTime )
@@ -2814,7 +2817,7 @@ void Clay_UpdateScrollContainers( bool enableDragScrolling, Clay_Vector2 scrollD
         // Handle click / touch scroll
         if( isPointerActive )
         {
-            highestPriorityScrollData->scrollMomentum = CLAY__INIT( Clay_Vector2 ) CLAY__DEFAULT_STRUCT;
+            highestPriorityScrollData->scrollMomentum = CLAY__INIT( Clay_Vector2 ) {};
             if( !highestPriorityScrollData->pointerScrollActive )
             {
                 highestPriorityScrollData->pointerOrigin       = context->pointerInfo.position;
@@ -2887,7 +2890,7 @@ void Clay_BeginLayout( void )
     {
         rootDimensions.width -= (float)Clay__debugViewWidth;
     }
-    context->booleanWarnings = CLAY__INIT( Clay_BooleanWarnings ) CLAY__DEFAULT_STRUCT;
+    context->booleanWarnings = CLAY__INIT( Clay_BooleanWarnings ) {};
     Clay__OpenElementWithId( CLAY_ID( "Clay__RootContainer" ) );
     Clay__ConfigureOpenElement( CLAY__INIT( Clay_ElementDeclaration ){
         .layout = { .sizing = { CLAY_SIZING_FIXED( ( rootDimensions.width ) ), CLAY_SIZING_FIXED( rootDimensions.height ) } } } );
@@ -3574,7 +3577,7 @@ Clay_ScrollContainerData Clay_GetScrollContainerData( Clay_ElementId id )
         {
             if( !scrollContainerData->layoutElement )
             { // This can happen on the first frame before a scroll container is declared
-                return CLAY__INIT( Clay_ScrollContainerData ) CLAY__DEFAULT_STRUCT;
+                return CLAY__INIT( Clay_ScrollContainerData ) {};
             }
             return CLAY__INIT( Clay_ScrollContainerData ){
                 .scrollPosition            = &scrollContainerData->scrollPosition,
@@ -3584,15 +3587,15 @@ Clay_ScrollContainerData Clay_GetScrollContainerData( Clay_ElementId id )
                 .found                     = true };
         }
     }
-    return CLAY__INIT( Clay_ScrollContainerData ) CLAY__DEFAULT_STRUCT;
+    return CLAY__INIT( Clay_ScrollContainerData ) {};
 }
 
 Clay_ElementData Clay_GetElementData( Clay_ElementId id )
 {
     Clay_LayoutElementHashMapItem *item = Clay__GetHashMapItem( id.id );
-    if( item == &Clay_LayoutElementHashMapItem_DEFAULT )
+    if( item == &Clay::DEFAULT<Clay_LayoutElementHashMapItem> )
     {
-        return CLAY__INIT( Clay_ElementData ) CLAY__DEFAULT_STRUCT;
+        return CLAY__INIT( Clay_ElementData ) {};
     }
 
     return CLAY__INIT( Clay_ElementData ){ .boundingBox = item->boundingBox, .found = true };

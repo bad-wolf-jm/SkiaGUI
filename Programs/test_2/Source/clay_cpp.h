@@ -3,8 +3,8 @@
 #include "clay_types.h"
 namespace Clay
 {
-    void                            BeginLayout();
-    Clay::Array<Clay_RenderCommand> EndLayout( float dt );
+    void                      BeginLayout();
+    Array<Clay_RenderCommand> EndLayout( float dt );
 
     void OpenElement();
     void OpenElementWithId( Clay_ElementId elementId );
