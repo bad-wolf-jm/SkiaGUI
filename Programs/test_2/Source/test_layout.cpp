@@ -168,22 +168,6 @@ void RenderInfoSection()
     }
     Clay::CloseElement();
 
-    Clay::OpenElement();
-    {
-        Clay_LayoutConfig _layout{};
-        _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-        _layout.padding         = CLAY_PADDING_ALL( 10 );
-        _layout.childGap        = 2;
-        _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
-        _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
-        Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-        Clay::OpenTextElement( CLAY_STRING( "00-00-0000" ),
-                               { .textColor = FOREGROUND_DATE, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "T" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00:00:00.000" ),
-                               { .textColor = FOREGROUND_TIME, .fontId = 0, .fontSize = default_font_size } );
-    }
-    Clay::CloseElement();
 
     Clay::OpenElement();
     {
@@ -280,6 +264,25 @@ void RenderInfoSection()
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RANGE:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
         Clay::OpenTextElement( CLAY_STRING( "0.0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+    }
+    Clay::CloseElement();
+
+    Fill();
+
+    Clay::OpenElement();
+    {
+        Clay_LayoutConfig _layout{};
+        _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+        _layout.padding         = CLAY_PADDING_ALL( 10 );
+        _layout.childGap        = 2;
+        _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+        _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+        Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+        Clay::OpenTextElement( CLAY_STRING( "00-00-0000" ),
+                               { .textColor = FOREGROUND_DATE, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenTextElement( CLAY_STRING( "T" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenTextElement( CLAY_STRING( "00:00:00.000" ),
+                               { .textColor = FOREGROUND_TIME, .fontId = 0, .fontSize = default_font_size } );
     }
     Clay::CloseElement();
 }
