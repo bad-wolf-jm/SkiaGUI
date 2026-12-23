@@ -87,7 +87,7 @@ bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacit
 //     bool   *internalArray;
 // } Clay__boolArraySlice;
 
-// bool            bool_DEFAULT = {};
+bool bool_DEFAULT = {};
 // Clay::Array<bool> Clay__boolArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // bool           *Clay__boolArray_Get( Clay::Array<bool> *array, int32_t index );
 // bool            Clay__boolArray_GetValue( Clay::Array<bool> *array, int32_t index );
@@ -110,7 +110,7 @@ bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacit
 //     int32_t *internalArray;
 // } Clay__int32_tArraySlice;
 
-// int32_t            int32_t_DEFAULT = {};
+int32_t int32_t_DEFAULT = {};
 // Clay::Array<int32_t> Clay__int32_tArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // int32_t           *Clay__int32_tArray_Get( Clay::Array<int32_t> *array, int32_t index );
 // int32_t            Clay__int32_tArray_GetValue( Clay::Array<int32_t> *array, int32_t index );
@@ -133,7 +133,7 @@ bool               Clay__Array_AddCapacityCheck( int32_t length, int32_t capacit
 //     char   *internalArray;
 // } Clay__charArraySlice;
 
-// char            char_DEFAULT = {};
+char char_DEFAULT = {};
 // Clay::Array<char> Clay__charArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // char           *Clay__charArray_Get( Clay::Array<char> *array, int32_t index );
 // char            Clay__charArray_GetValue( Clay::Array<char> *array, int32_t index );
@@ -167,7 +167,7 @@ typedef struct Clay_ElementId
 //     int32_t         length;
 //     Clay_ElementId *internalArray;
 // } Clay_ElementIdArraySlice;
-// Clay_ElementId      Clay_ElementId_DEFAULT = {};
+Clay_ElementId Clay_ElementId_DEFAULT = {};
 // Clay_ElementIdArray Clay_ElementIdArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay_ElementId     *Clay_ElementIdArray_Get( Clay_ElementIdArray *array, int32_t index );
 // Clay_ElementId      Clay_ElementIdArray_GetValue( Clay_ElementIdArray *array, int32_t index );
@@ -189,7 +189,7 @@ typedef struct Clay_ElementId
 //     int32_t      length;
 //     Clay_String *internalArray;
 // } Clay__StringArraySlice;
-// Clay_String       Clay_String_DEFAULT = {};
+Clay_String Clay_String_DEFAULT = {};
 // Clay__StringArray Clay__StringArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay_String      *Clay__StringArray_Get( Clay__StringArray *array, int32_t index );
 // Clay_String       Clay__StringArray_GetValue( Clay__StringArray *array, int32_t index );
@@ -392,7 +392,7 @@ typedef struct Clay_RenderCommand
 //     int32_t             length;
 //     Clay_RenderCommand *internalArray;
 // } Clay_RenderCommandArraySlice;
-// Clay_RenderCommand      Clay_RenderCommand_DEFAULT = {};
+Clay_RenderCommand Clay_RenderCommand_DEFAULT = {};
 // Clay::Array<Clay_RenderCommand> Clay_RenderCommandArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay_RenderCommand     *Clay_RenderCommandArray_Get( Clay::Array<Clay_RenderCommand> *array, int32_t index );
 // Clay_RenderCommand      Clay_RenderCommandArray_GetValue( Clay::Array<Clay_RenderCommand> *array, int32_t index );
@@ -421,7 +421,7 @@ typedef struct
 //     int32_t                length;
 //     Clay__WrappedTextLine *internalArray;
 // } Clay__WrappedTextLineArraySlice;
-// Clay__WrappedTextLine      Clay__WrappedTextLine_DEFAULT = {};
+Clay__WrappedTextLine Clay__WrappedTextLine_DEFAULT = {};
 // Clay__WrappedTextLineArray Clay__WrappedTextLineArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__WrappedTextLine     *Clay__WrappedTextLineArray_Get( Clay__WrappedTextLineArray *array, int32_t index );
 // Clay__WrappedTextLine      Clay__WrappedTextLineArray_GetValue( Clay__WrappedTextLineArray *array, int32_t index );
@@ -911,7 +911,7 @@ typedef struct Clay_LayoutElement
 //     int32_t             length;
 //     Clay_LayoutElement *internalArray;
 // } Clay_LayoutElementArraySlice;
-// Clay_LayoutElement      Clay_LayoutElement_DEFAULT = {};
+Clay_LayoutElement Clay_LayoutElement_DEFAULT = {};
 // Clay::Array<Clay_LayoutElement> Clay_LayoutElementArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay_LayoutElement     *Clay_LayoutElementArray_Get( Clay::Array<Clay_LayoutElement> *array, int32_t index );
 // Clay_LayoutElement      Clay_LayoutElementArray_GetValue( Clay::Array<Clay_LayoutElement> *array, int32_t index );
@@ -941,7 +941,7 @@ typedef struct
 //     int32_t                      length;
 //     Clay__LayoutElementTreeNode *internalArray;
 // } Clay__LayoutElementTreeNodeArraySlice;
-// Clay__LayoutElementTreeNode      Clay__LayoutElementTreeNode_DEFAULT = {};
+Clay__LayoutElementTreeNode Clay__LayoutElementTreeNode_DEFAULT = {};
 // Clay__LayoutElementTreeNodeArray Clay__LayoutElementTreeNodeArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__LayoutElementTreeNode     *Clay__LayoutElementTreeNodeArray_Get( Clay__LayoutElementTreeNodeArray *array, int32_t index );
 // Clay__LayoutElementTreeNode      Clay__LayoutElementTreeNodeArray_GetValue( Clay__LayoutElementTreeNodeArray *array, int32_t index
@@ -976,7 +976,7 @@ typedef struct
 //     int32_t                      length;
 //     Clay__LayoutElementTreeRoot *internalArray;
 // } Clay__LayoutElementTreeRootArraySlice;
-// Clay__LayoutElementTreeRoot      Clay__LayoutElementTreeRoot_DEFAULT = {};
+Clay__LayoutElementTreeRoot Clay__LayoutElementTreeRoot_DEFAULT = {};
 // Clay__LayoutElementTreeRootArray Clay__LayoutElementTreeRootArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__LayoutElementTreeRoot     *Clay__LayoutElementTreeRootArray_Get( Clay__LayoutElementTreeRootArray *array, int32_t index );
 // Clay__LayoutElementTreeRoot      Clay__LayoutElementTreeRootArray_GetValue( Clay__LayoutElementTreeRootArray *array, int32_t index
@@ -1120,7 +1120,7 @@ typedef struct
 //     int32_t                        length;
 //     Clay_LayoutElementHashMapItem *internalArray;
 // } Clay__LayoutElementHashMapItemArraySlice;
-// Clay_LayoutElementHashMapItem       Clay_LayoutElementHashMapItem_DEFAULT = {};
+Clay_LayoutElementHashMapItem Clay_LayoutElementHashMapItem_DEFAULT = {};
 // Clay__LayoutElementHashMapItemArray Clay__LayoutElementHashMapItemArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay_LayoutElementHashMapItem *Clay__LayoutElementHashMapItemArray_Get( Clay__LayoutElementHashMapItemArray *array, int32_t index );
 // Clay_LayoutElementHashMapItem  Clay__LayoutElementHashMapItemArray_GetValue( Clay__LayoutElementHashMapItemArray *array,
@@ -1158,7 +1158,7 @@ typedef struct
 //     int32_t             length;
 //     Clay__MeasuredWord *internalArray;
 // } Clay__MeasuredWordArraySlice;
-// Clay__MeasuredWord      Clay__MeasuredWord_DEFAULT = {};
+Clay__MeasuredWord Clay__MeasuredWord_DEFAULT = {};
 // Clay__MeasuredWordArray Clay__MeasuredWordArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__MeasuredWord     *Clay__MeasuredWordArray_Get( Clay__MeasuredWordArray *array, int32_t index );
 // Clay__MeasuredWord      Clay__MeasuredWordArray_GetValue( Clay__MeasuredWordArray *array, int32_t index );
@@ -1192,7 +1192,7 @@ typedef struct
 //     int32_t                     length;
 //     Clay__MeasureTextCacheItem *internalArray;
 // } Clay__MeasureTextCacheItemArraySlice;
-// Clay__MeasureTextCacheItem      Clay__MeasureTextCacheItem_DEFAULT = {};
+Clay__MeasureTextCacheItem Clay__MeasureTextCacheItem_DEFAULT = {};
 // Clay__MeasureTextCacheItemArray Clay__MeasureTextCacheItemArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__MeasureTextCacheItem     *Clay__MeasureTextCacheItemArray_Get( Clay__MeasureTextCacheItemArray *array, int32_t index );
 // Clay__MeasureTextCacheItem      Clay__MeasureTextCacheItemArray_GetValue( Clay__MeasureTextCacheItemArray *array, int32_t index );
@@ -1233,7 +1233,7 @@ typedef struct
 //     int32_t                            length;
 //     Clay__ScrollContainerDataInternal *internalArray;
 // } Clay__ScrollContainerDataInternalArraySlice;
-// Clay__ScrollContainerDataInternal      Clay__ScrollContainerDataInternal_DEFAULT = {};
+Clay__ScrollContainerDataInternal Clay__ScrollContainerDataInternal_DEFAULT = {};
 // Clay__ScrollContainerDataInternalArray Clay__ScrollContainerDataInternalArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__ScrollContainerDataInternal     *Clay__ScrollContainerDataInternalArray_Get( Clay__ScrollContainerDataInternalArray *array,
 //                                                                                    int32_t                                 index );
@@ -1285,7 +1285,7 @@ typedef struct Clay__TransitionDataInternal
 //     int32_t                       length;
 //     Clay__TransitionDataInternal *internalArray;
 // } Clay__TransitionDataInternalArraySlice;
-// Clay__TransitionDataInternal      Clay__TransitionDataInternal_DEFAULT = {};
+Clay__TransitionDataInternal Clay__TransitionDataInternal_DEFAULT = {};
 // Clay__TransitionDataInternalArray Clay__TransitionDataInternalArray_Allocate_Arena( int32_t capacity, Clay_Arena *arena );
 // Clay__TransitionDataInternal     *Clay__TransitionDataInternalArray_Get( Clay__TransitionDataInternalArray *array, int32_t index );
 // Clay__TransitionDataInternal  Clay__TransitionDataInternalArray_GetValue( Clay__TransitionDataInternalArray *array, int32_t index );
