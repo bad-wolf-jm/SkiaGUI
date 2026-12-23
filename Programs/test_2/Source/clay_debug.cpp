@@ -77,6 +77,7 @@ Clay_String Clay__IntToString( int32_t integer )
     {
         return CLAY__INIT( Clay_String ){ .length = 1, .chars = "0" };
     }
+
     Clay_Context *context = Clay::GetCurrentContext();
     char         *chars   = (char *)( context->dynamicStringData.internalArray + context->dynamicStringData.length );
     int32_t       length  = 0;
@@ -86,6 +87,7 @@ Clay_String Clay__IntToString( int32_t integer )
     {
         integer = -integer;
     }
+
     while( integer > 0 )
     {
         chars[length++] = (char)( integer % 10 + '0' );
@@ -104,6 +106,7 @@ Clay_String Clay__IntToString( int32_t integer )
         chars[j]  = chars[k];
         chars[k]  = temp;
     }
+    
     context->dynamicStringData.length += length;
     return CLAY__INIT( Clay_String ){ .length = length, .chars = chars };
 }

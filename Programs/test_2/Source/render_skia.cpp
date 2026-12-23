@@ -20,19 +20,18 @@ bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 
 Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConfig *config, void *userData )
 {
-    Clay_Dimensions textSize = { 100 };
 
-    auto  fontSize      = config->fontSize;
-    auto  textAlignment = config->textAlignment;
-    auto *typeface      = (sk_sp<SkTypeface> *)userData;
+    auto  fontSize = config->fontSize;
+    auto *typeface = (sk_sp<SkTypeface> *)userData;
 
     SkFont font( *typeface, fontSize );
 
     SkRect bounds;
     font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
-    textSize.width  = bounds.width();
-    textSize.height = bounds.height();
+    Clay_Dimensions textSize = { bounds.width(), bounds.height() };
+    // textSize.width           = bounds.width();
+    // textSize.height          = bounds.height();
 
     return textSize;
 }
