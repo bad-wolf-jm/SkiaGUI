@@ -2,4 +2,4 @@
 
 #include "clay_types.h"
 
-Clay_RenderCommandArray test_layout();
+Clay::Array<Clay_RenderCommand> test_layout();

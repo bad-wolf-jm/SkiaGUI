@@ -7,7 +7,7 @@
 #include "clay_context.cpp"
 #include "clay_cpp.cpp"
 #include "clay_debug.cpp"
-#include "clay_implementation.cpp"
+// #include "clay_implementation.cpp"
 #include "render_skia.cpp"
 #include "test_layout.cpp"
 
@@ -140,7 +140,7 @@ int main()
         Clay_SetLayoutDimensions( Clay_Dimensions{ (float)width, (float)height } );
         Clay_SetPointerState( Clay_Vector2{ .x = (float)xpos, .y = (float)ypos }, isMouseDown );
 
-        Clay_RenderCommandArray renderCommands = test_layout();
+        Clay::Array<Clay_RenderCommand> renderCommands = test_layout();
 
         SkCanvas *canvas = surface->getCanvas();
         canvas->clear( SK_ColorWHITE );

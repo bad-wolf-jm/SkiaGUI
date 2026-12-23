@@ -67,7 +67,7 @@ void Text( Clay_Color color, int32_t font_size, std::format_string<_Args...> fm,
     Clay::OpenTextElement( string, config );
 }
 
-Clay_RenderCommandArray test_layout()
+Clay::Array<Clay_RenderCommand> test_layout()
 {
     const int32_t default_font_size = 15;
 

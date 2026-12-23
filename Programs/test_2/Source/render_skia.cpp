@@ -36,7 +36,8 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     return textSize;
 }
 
-void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_RenderCommandArray renderCommands, int width, int height )
+void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay::Array<Clay_RenderCommand> renderCommands, int width,
+                       int height )
 {
     const Clay_BoundingBox fullWindow = {
         .x      = 0,
@@ -49,7 +50,7 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
 
     for( int j = 0; j < renderCommands.length; j++ )
     {
-        Clay_RenderCommand *renderCommand = Clay_RenderCommandArray_Get( &renderCommands, j );
+        Clay_RenderCommand *renderCommand = Clay::Array_Get( &renderCommands, j );
         Clay_BoundingBox    boundingBox   = renderCommand->boundingBox;
 
         switch( renderCommand->commandType )

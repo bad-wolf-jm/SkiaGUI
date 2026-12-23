@@ -106,7 +106,7 @@ Clay_String Clay__IntToString( int32_t integer )
         chars[j]  = chars[k];
         chars[k]  = temp;
     }
-    
+
     context->dynamicStringData.length += length;
     return CLAY__INIT( Clay_String ){ .length = length, .chars = chars };
 }
@@ -133,8 +133,8 @@ typedef struct
 // Returns row count
 Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initialRootsLength, int32_t highlightedRowIndex )
 {
-    Clay_Context      *context   = Clay::GetCurrentContext();
-    Clay__int32_tArray dfsBuffer = context->reusableElementIndexBuffer;
+    Clay_Context *context   = Clay::GetCurrentContext();
+    auto          dfsBuffer = context->reusableElementIndexBuffer;
     Clay__DebugView_ScrollViewItemLayoutConfig =
         CLAY__INIT( Clay_LayoutConfig ){ .sizing         = { .height = CLAY_SIZING_FIXED( CLAY__DEBUGVIEW_ROW_HEIGHT ) },
                                          .childGap       = 6,
@@ -146,8 +146,8 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initial
     for( int32_t rootIndex = 0; rootIndex < initialRootsLength; ++rootIndex )
     {
         dfsBuffer.length                  = 0;
-        Clay__LayoutElementTreeRoot *root = Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, rootIndex );
-        Clay__int32_tArray_Add( &dfsBuffer, (int32_t)root->layoutElementIndex );
+        Clay__LayoutElementTreeRoot *root = Clay::Array_Get( &context->layoutElementTreeRoots, rootIndex );
+        Clay::Array_Add( &dfsBuffer, (int32_t)root->layoutElementIndex );
         context->treeNodeVisited.internalArray[0] = false;
         if( rootIndex > 0 )
         {
@@ -166,8 +166,8 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initial
         }
         while( dfsBuffer.length > 0 )
         {
-            int32_t             currentElementIndex = Clay__int32_tArray_GetValue( &dfsBuffer, (int)dfsBuffer.length - 1 );
-            Clay_LayoutElement *currentElement = Clay_LayoutElementArray_Get( &context->layoutElements, (int)currentElementIndex );
+            int32_t             currentElementIndex = Clay::Array_GetValue( &dfsBuffer, (int)dfsBuffer.length - 1 );
+            Clay_LayoutElement *currentElement      = Clay::Array_Get( &context->layoutElements, (int)currentElementIndex );
             if( context->treeNodeVisited.internalArray[dfsBuffer.length - 1] )
             {
                 if( !currentElement->isTextElement && currentElement->children.length > 0 )
@@ -380,7 +380,7 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initial
             {
                 for( int32_t i = currentElement->children.length - 1; i >= 0; --i )
                 {
-                    Clay__int32_tArray_Add( &dfsBuffer, currentElement->children.elements[i] );
+                    Clay::Array_Add( &dfsBuffer, currentElement->children.elements[i] );
                     context->treeNodeVisited.internalArray[dfsBuffer.length - 1] = false; // TODO needs to be ranged checked
                 }
             }
@@ -392,7 +392,7 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList( int32_t initial
         Clay_ElementId collapseButtonId = Clay__HashString( CLAY_STRING( "Clay__DebugView_CollapseElement" ), 0 );
         for( int32_t i = (int)context->pointerOverIds.length - 1; i >= 0; i-- )
         {
-            Clay_ElementId *elementId = Clay_ElementIdArray_Get( &context->pointerOverIds, i );
+            Clay_ElementId *elementId = Clay::Array_Get( &context->pointerOverIds, i );
             if( elementId->baseId == collapseButtonId.baseId )
             {
                 Clay_LayoutElementHashMapItem *highlightedItem = Clay__GetHashMapItem( elementId->offset );
@@ -540,7 +540,7 @@ void Clay__RenderDebugView( void )
     {
         for( int32_t i = 0; i < context->pointerOverIds.length; ++i )
         {
-            Clay_ElementId *elementId = Clay_ElementIdArray_Get( &context->pointerOverIds, i );
+            Clay_ElementId *elementId = Clay::Array_Get( &context->pointerOverIds, i );
             if( elementId->id == closeButtonId.id )
             {
                 context->debugModeEnabled = false;
@@ -560,8 +560,7 @@ void Clay__RenderDebugView( void )
     bool           pointerInDebugView = context->pointerInfo.position.y < context->layoutDimensions.height - 300;
     for( int32_t i = 0; i < context->scrollContainerDatas.length; ++i )
     {
-        Clay__ScrollContainerDataInternal *scrollContainerData =
-            Clay__ScrollContainerDataInternalArray_Get( &context->scrollContainerDatas, i );
+        Clay__ScrollContainerDataInternal *scrollContainerData = Clay::Array_Get( &context->scrollContainerDatas, i );
         if( scrollContainerData->elementId == scrollId.id )
         {
             if( !context->externalScrollHandlingEnabled )

@@ -5,14 +5,6 @@
 #include <array>
 #include <cstdint>
 
-// Clay_Arena is a memory arena structure that is used by clay to manage its internal allocations.
-// Rather than creating it by hand, it's easier to use Clay_CreateArenaWithCapacityAndMemory()
-typedef struct Clay_Arena
-{
-    uintptr_t nextAllocation;
-    size_t    capacity;
-    char     *memory;
-} Clay_Arena;
 
 typedef struct Clay_BoundingBox
 {
@@ -874,9 +866,9 @@ typedef struct
 
 typedef struct
 {
-    Clay_String                     text;
-    Clay_Dimensions                 preferredDimensions;
-    Clay__WrappedTextLineArraySlice wrappedLines;
+    Clay_String                        text;
+    Clay_Dimensions                    preferredDimensions;
+    Clay::Slice<Clay__WrappedTextLine> wrappedLines;
 } Clay__TextElementData;
 
 typedef struct Clay_LayoutElement

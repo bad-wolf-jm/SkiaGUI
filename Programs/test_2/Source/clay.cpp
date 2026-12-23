@@ -1529,9 +1529,12 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
     {
         Clay_LayoutElement *element =
             Clay::Array_Get( &context->layoutElements, Clay::Array_GetValue( &textElements, textElementIndex ) );
-        Clay__TextElementData *textElementData = &element->textElementData;
-        textElementData->wrappedLines          = CLAY__INIT( Clay__WrappedTextLineArraySlice ){
-            .length = 0, .internalArray = &context->wrappedTextLines.internalArray[context->wrappedTextLines.length] };
+        Clay__TextElementData *textElementData      = &element->textElementData;
+        textElementData->wrappedLines.length        = 0;
+        textElementData->wrappedLines.internalArray = &context->wrappedTextLines.internalArray[context->wrappedTextLines.length];
+
+        // = CLAY__INIT( Clay::ArraySlice<Clay_WrappedTextLine> ){
+        //     .length = 0, .internalArray = &context->wrappedTextLines.internalArray[context->wrappedTextLines.length] };
         Clay_LayoutElement *containerElement =
             Clay::Array_Get( &context->layoutElements, Clay::Array_GetValue( &textElements, textElementIndex ) );
         Clay__MeasureTextCacheItem *measureTextCacheItem =
@@ -1620,8 +1623,8 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
     }
 
     // Propagate effect of text wrapping, aspect scaling etc. on height of parents
-    Clay__LayoutElementTreeNodeArray dfsBuffer = context->layoutElementTreeNodeArray1;
-    dfsBuffer.length                           = 0;
+    auto dfsBuffer   = context->layoutElementTreeNodeArray1;
+    dfsBuffer.length = 0;
     for( int32_t i = 0; i < context->layoutElementTreeRoots.length; ++i )
     {
         Clay__LayoutElementTreeRoot *root                        = Clay::Array_Get( &context->layoutElementTreeRoots, i );
@@ -2352,7 +2355,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
     }
 }
 
-Clay_ElementIdArray Clay_GetPointerOverIds( void )
+Clay::Array<Clay_ElementId> Clay_GetPointerOverIds( void )
 {
     return Clay::GetCurrentContext()->pointerOverIds;
 }
@@ -2991,7 +2994,7 @@ void Clay_ApplyTransitionedPropertiesToElement( Clay_LayoutElement *currentEleme
     }
 }
 
-Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
+Clay::Array<Clay_RenderCommand> Clay_EndLayout( float deltaTime )
 {
     Clay_Context *context = Clay::GetCurrentContext();
     Clay__CloseElement();
@@ -3077,7 +3080,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                                      *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, exitingElementIndex ) );
                     Clay::Array_Add(
                         &context->layoutElementClipElementIds,
-                        *Clay__int32_tArray_GetCheckCapacity( &context->layoutElementClipElementIds, exitingElementIndex ) );
+                        *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds, exitingElementIndex ) );
                     Clay::Array_Add( &bfsBuffer, exitingElementIndex );
                     int32_t bufferIndex = 0;
                     while( bufferIndex < bfsBuffer.length )
@@ -3110,7 +3113,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                                         &context->layoutElementIdStrings,
                                         *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, childElementIndex ) );
                                     Clay::Array_Add( &context->layoutElementClipElementIds,
-                                                     *Clay__int32_tArray_GetCheckCapacity( &context->layoutElementClipElementIds,
+                                                     *Clay::Array_GetCheckCapacity( &context->layoutElementClipElementIds,
                                                                                            childElementIndex ) );
                                     Clay::Array_Add( &bfsBuffer, context->layoutElements.length - 1 );
                                     if( newChildElement->isTextElement )
