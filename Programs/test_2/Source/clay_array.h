@@ -1,6 +1,7 @@
 #pragma once
 
-#include "clay_types.h"
+// #include "clay_types.h"
+#include "clay_arena.h"
 #include <cstdint>
 
 namespace Clay
@@ -98,7 +99,7 @@ namespace Clay
     }
 
     template <typename _ElementType>
-    _ElementType *Array_Set_DontTouchLength( Array<_ElementType> *array, int32_t index, bool value )
+    _ElementType *Array_Set_DontTouchLength( Array<_ElementType> *array, int32_t index, _ElementType value )
     {
         if( Clay__Array_RangeCheck( index, array->capacity ) )
         {
