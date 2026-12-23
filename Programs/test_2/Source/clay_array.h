@@ -34,11 +34,11 @@ namespace Clay
     {
         return Array<_ElementType>{ .capacity      = capacity,
                                     .length        = 0,
-                                    .internalArray = (bool *)Clay__Array_Allocate_Arena( capacity, sizeof( bool ), arena ) };
+                                    .internalArray = (_ElementType *)Clay__Array_Allocate_Arena( capacity, sizeof( bool ), arena ) };
     }
 
     template <typename _ElementType>
-    bool *Array_Get( Array<_ElementType> *array, int32_t index )
+    _ElementType *Array_Get( Array<_ElementType> *array, int32_t index )
     {
         return Clay__Array_RangeCheck( index, array->length ) ? &array->internalArray[index] : &DEFAULT<_ElementType>::value;
     }
@@ -56,7 +56,7 @@ namespace Clay
     }
 
     template <typename _ElementType>
-    _ElementType *Array_Add( Array<_ElementType> *array, bool item )
+    _ElementType *Array_Add( Array<_ElementType> *array, _ElementType item )
     {
         if( Clay__Array_AddCapacityCheck( array->length, array->capacity ) )
         {
@@ -86,7 +86,7 @@ namespace Clay
     }
 
     template <typename _ElementType>
-    _ElementType *Array_Set( Array<_ElementType> *array, int32_t index, bool value )
+    _ElementType *Array_Set( Array<_ElementType> *array, int32_t index, _ElementType value )
     {
         if( Clay__Array_RangeCheck( index, array->capacity ) )
         {
