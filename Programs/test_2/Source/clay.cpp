@@ -1029,7 +1029,7 @@ void Clay__ConfigureOpenElementPtr( const Clay_ElementDeclaration *declaration )
     {
         Clay::Array_Add( &context->openClipElementStack, (int)openLayoutElement->id );
         // Retrieve or create cached data to track scroll position across frames
-        Clay__ScrollContainerDataInternal *scrollOffset = CLAY__NULL;
+        Clay__ScrollContainerDataInternal *scrollOffset = nullptr;
         for( int32_t i = 0; i < context->scrollContainerDatas.length; i++ )
         {
             Clay__ScrollContainerDataInternal *mapping = Clay::Array_Get( &context->scrollContainerDatas, i );
@@ -1056,7 +1056,7 @@ void Clay__ConfigureOpenElementPtr( const Clay_ElementDeclaration *declaration )
     // Setup data to track transitions across frames
     if( declaration->transition.handler )
     {
-        Clay__TransitionDataInternal *transitionData = CLAY__NULL;
+        Clay__TransitionDataInternal *transitionData = nullptr;
         Clay_LayoutElement           *parentElement  = Clay__GetParentElement();
         for( int32_t i = 0; i < context->transitionDatas.length; i++ )
         {
@@ -1132,18 +1132,18 @@ void Clay__InitializePersistentMemory( Clay_Context *context )
     int32_t     maxMeasureTextCacheWordCount = context->maxMeasureTextCacheWordCount;
     Clay_Arena *arena                        = &context->internalArena;
 
-    context->scrollContainerDatas               = Clay__ScrollContainerDataInternalArray_Allocate_Arena( 100, arena );
-    context->transitionDatas                    = Clay__TransitionDataInternalArray_Allocate_Arena( 200, arena );
-    context->layoutElementsHashMapInternal      = Clay__LayoutElementHashMapItemArray_Allocate_Arena( maxElementCount, arena );
+    context->scrollContainerDatas               = Clay::Array_Allocate_Arena<Clay__ScrollContainerDataInternal>( 100, arena );
+    context->transitionDatas                    = Clay::Array_Allocate_Arena<Clay__TransitionDataInternal>( 200, arena );
+    context->layoutElementsHashMapInternal      = Clay::Array_Allocate_Arena<Clay_LayoutElementHashMapItem>( maxElementCount, arena );
     context->layoutElementsHashMap              = Clay::Array_Allocate_Arena<int32_t>( maxElementCount, arena );
     context->layoutElementsHashMapFreeList      = Clay::Array_Allocate_Arena<int32_t>( maxElementCount, arena );
-    context->measureTextHashMapInternal         = Clay__MeasureTextCacheItemArray_Allocate_Arena( maxElementCount, arena );
+    context->measureTextHashMapInternal         = Clay::Array_Allocate_Arena<Clay__MeasureTextCacheItem>( maxElementCount, arena );
     context->measureTextHashMapInternalFreeList = Clay::Array_Allocate_Arena<int32_t>( maxElementCount, arena );
     context->measuredWordsFreeList              = Clay::Array_Allocate_Arena<int32_t>( maxMeasureTextCacheWordCount, arena );
     context->measureTextHashMap                 = Clay::Array_Allocate_Arena<int32_t>( maxElementCount, arena );
-    context->measuredWords                      = Clay__MeasuredWordArray_Allocate_Arena( maxMeasureTextCacheWordCount, arena );
-    context->pointerOverIds                     = Clay_ElementIdArray_Allocate_Arena( maxElementCount, arena );
-    context->arenaResetOffset                   = arena->nextAllocation;
+    context->measuredWords    = Clay::Array_Allocate_Arena<Clay__MeasuredWord>( maxMeasureTextCacheWordCount, arena );
+    context->pointerOverIds   = Clay::Array_Allocate_Arena<Clay_ElementId>( maxElementCount, arena );
+    context->arenaResetOffset = arena->nextAllocation;
 }
 
 const float CLAY__EPSILON = 0.01;
@@ -1176,7 +1176,7 @@ void Clay__SizeContainersAlongAxis( bool xAxis, float deltaTime, Clay::Array<int
     for( int32_t rootIndex = 0; rootIndex < context->layoutElementTreeRoots.length; ++rootIndex )
     {
         bfsBuffer.length                         = 0;
-        Clay__LayoutElementTreeRoot *root        = Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, rootIndex );
+        Clay__LayoutElementTreeRoot *root        = Clay::Array_Get( &context->layoutElementTreeRoots, rootIndex );
         Clay_LayoutElement          *rootElement = Clay::Array_Get( &context->layoutElements, (int)root->layoutElementIndex );
         Clay::Array_Add( &bfsBuffer, (int32_t)root->layoutElementIndex );
 
@@ -1483,7 +1483,7 @@ void Clay__AddRenderCommand( Clay_RenderCommand renderCommand )
     Clay_Context *context = Clay::GetCurrentContext();
     if( context->renderCommands.length < context->renderCommands.capacity - 1 )
     {
-        Clay_RenderCommandArray_Add( &context->renderCommands, renderCommand );
+        Clay::Array_Add( &context->renderCommands, renderCommand );
     }
     else
     {
@@ -1544,8 +1544,8 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
         if( !measureTextCacheItem->containsNewlines &&
             textElementData->preferredDimensions.width <= containerElement->dimensions.width )
         {
-            Clay__WrappedTextLineArray_Add( &context->wrappedTextLines, CLAY__INIT( Clay__WrappedTextLine ){
-                                                                            containerElement->dimensions, textElementData->text } );
+            Clay::Array_Add( &context->wrappedTextLines,
+                             CLAY__INIT( Clay__WrappedTextLine ){ containerElement->dimensions, textElementData->text } );
             textElementData->wrappedLines.length++;
             continue;
         }
@@ -1565,7 +1565,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             // Only word on the line is too large, just render it anyway
             if( lineLengthChars == 0 && lineWidth + measuredWord->width > containerElement->dimensions.width )
             {
-                Clay__WrappedTextLineArray_Add(
+                Clay::Array_Add(
                     &context->wrappedTextLines,
                     CLAY__INIT( Clay__WrappedTextLine ){
                         { measuredWord->width, lineHeight },
@@ -1579,11 +1579,10 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             {
                 // Wrapped text lines list has overflowed, just render out the line
                 bool finalCharIsSpace = textElementData->text.chars[CLAY__MAX( lineStartOffset + lineLengthChars - 1, 0 )] == ' ';
-                Clay__WrappedTextLineArray_Add(
-                    &context->wrappedTextLines,
-                    CLAY__INIT( Clay__WrappedTextLine ){ { lineWidth + ( finalCharIsSpace ? -spaceWidth : 0 ), lineHeight },
-                                                         { .length = lineLengthChars + ( finalCharIsSpace ? -1 : 0 ),
-                                                           .chars  = &textElementData->text.chars[lineStartOffset] } } );
+                Clay::Array_Add( &context->wrappedTextLines, CLAY__INIT( Clay__WrappedTextLine ){
+                                                                 { lineWidth + ( finalCharIsSpace ? -spaceWidth : 0 ), lineHeight },
+                                                                 { .length = lineLengthChars + ( finalCharIsSpace ? -1 : 0 ),
+                                                                   .chars  = &textElementData->text.chars[lineStartOffset] } } );
                 textElementData->wrappedLines.length++;
                 if( lineLengthChars == 0 || measuredWord->length == 0 )
                 {
@@ -1602,11 +1601,10 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
         }
         if( lineLengthChars > 0 )
         {
-            Clay__WrappedTextLineArray_Add(
-                &context->wrappedTextLines,
-                CLAY__INIT( Clay__WrappedTextLine ){
-                    { lineWidth - containerElement->textConfig.letterSpacing, lineHeight },
-                    { .length = lineLengthChars, .chars = &textElementData->text.chars[lineStartOffset] } } );
+            Clay::Array_Add( &context->wrappedTextLines,
+                             CLAY__INIT( Clay__WrappedTextLine ){
+                                 { lineWidth - containerElement->textConfig.letterSpacing, lineHeight },
+                                 { .length = lineLengthChars, .chars = &textElementData->text.chars[lineStartOffset] } } );
             textElementData->wrappedLines.length++;
         }
         containerElement->dimensions.height = lineHeight * (float)textElementData->wrappedLines.length;
@@ -1626,17 +1624,16 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
     dfsBuffer.length                           = 0;
     for( int32_t i = 0; i < context->layoutElementTreeRoots.length; ++i )
     {
-        Clay__LayoutElementTreeRoot *root = Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, i );
+        Clay__LayoutElementTreeRoot *root                        = Clay::Array_Get( &context->layoutElementTreeRoots, i );
         context->treeNodeVisited.internalArray[dfsBuffer.length] = false;
-        Clay__LayoutElementTreeNodeArray_Add(
-            &dfsBuffer, CLAY__INIT( Clay__LayoutElementTreeNode ){
-                            .layoutElement = Clay::Array_Get( &context->layoutElements, (int)root->layoutElementIndex ) } );
+        Clay::Array_Add( &dfsBuffer,
+                         CLAY__INIT( Clay__LayoutElementTreeNode ){
+                             .layoutElement = Clay::Array_Get( &context->layoutElements, (int)root->layoutElementIndex ) } );
     }
     while( dfsBuffer.length > 0 )
     {
-        Clay__LayoutElementTreeNode *currentElementTreeNode =
-            Clay__LayoutElementTreeNodeArray_Get( &dfsBuffer, (int)dfsBuffer.length - 1 );
-        Clay_LayoutElement *currentElement = currentElementTreeNode->layoutElement;
+        Clay__LayoutElementTreeNode *currentElementTreeNode = Clay::Array_Get( &dfsBuffer, (int)dfsBuffer.length - 1 );
+        Clay_LayoutElement          *currentElement         = currentElementTreeNode->layoutElement;
         if( !context->treeNodeVisited.internalArray[dfsBuffer.length - 1] )
         {
             context->treeNodeVisited.internalArray[dfsBuffer.length - 1] = true;
@@ -1650,10 +1647,9 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             for( int32_t i = 0; i < currentElement->children.length; i++ )
             {
                 context->treeNodeVisited.internalArray[dfsBuffer.length] = false;
-                Clay__LayoutElementTreeNodeArray_Add(
-                    &dfsBuffer,
-                    CLAY__INIT( Clay__LayoutElementTreeNode ){
-                        .layoutElement = Clay::Array_Get( &context->layoutElements, currentElement->children.elements[i] ) } );
+                Clay::Array_Add( &dfsBuffer, CLAY__INIT( Clay__LayoutElementTreeNode ){
+                                                 .layoutElement = Clay::Array_Get( &context->layoutElements,
+                                                                                   currentElement->children.elements[i] ) } );
             }
             continue;
         }
@@ -1707,12 +1703,12 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
     { // todo dumb bubble sort
         for( int32_t i = 0; i < sortMax; ++i )
         {
-            Clay__LayoutElementTreeRoot current = *Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, i );
-            Clay__LayoutElementTreeRoot next    = *Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, i + 1 );
+            Clay__LayoutElementTreeRoot current = *Clay::Array_Get( &context->layoutElementTreeRoots, i );
+            Clay__LayoutElementTreeRoot next    = *Clay::Array_Get( &context->layoutElementTreeRoots, i + 1 );
             if( next.zIndex < current.zIndex )
             {
-                Clay__LayoutElementTreeRootArray_Set( &context->layoutElementTreeRoots, i, next );
-                Clay__LayoutElementTreeRootArray_Set( &context->layoutElementTreeRoots, i + 1, current );
+                Clay::Array_Set( &context->layoutElementTreeRoots, i, next );
+                Clay::Array_Set( &context->layoutElementTreeRoots, i + 1, current );
             }
         }
         sortMax--;
@@ -1724,8 +1720,8 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
 
     for( int32_t rootIndex = 0; rootIndex < context->layoutElementTreeRoots.length; ++rootIndex )
     {
-        dfsBuffer.length                    = 0;
-        Clay__LayoutElementTreeRoot   *root = Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, rootIndex );
+        dfsBuffer.length                                 = 0;
+        Clay__LayoutElementTreeRoot   *root              = Clay::Array_Get( &context->layoutElementTreeRoots, rootIndex );
         Clay_LayoutElement            *rootElement       = Clay::Array_Get( &context->layoutElements, (int)root->layoutElementIndex );
         Clay_Vector2                   rootPosition      = CLAY__DEFAULT_STRUCT;
         Clay_LayoutElementHashMapItem *parentHashMapItem = Clay__GetHashMapItem( root->parentId );
@@ -1842,21 +1838,19 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
                 }
             }
         }
-        Clay__LayoutElementTreeNodeArray_Add(
-            &dfsBuffer,
-            CLAY__INIT( Clay__LayoutElementTreeNode ){ .layoutElement   = rootElement,
-                                                       .position        = rootPosition,
-                                                       .nextChildOffset = { .x = (float)rootElement->config.layout.padding.left,
-                                                                            .y = (float)rootElement->config.layout.padding.top } } );
+        Clay::Array_Add( &dfsBuffer, CLAY__INIT( Clay__LayoutElementTreeNode ){
+                                         .layoutElement   = rootElement,
+                                         .position        = rootPosition,
+                                         .nextChildOffset = { .x = (float)rootElement->config.layout.padding.left,
+                                                              .y = (float)rootElement->config.layout.padding.top } } );
 
         context->treeNodeVisited.internalArray[0] = false;
         while( dfsBuffer.length > 0 )
         {
-            Clay__LayoutElementTreeNode *currentElementTreeNode =
-                Clay__LayoutElementTreeNodeArray_Get( &dfsBuffer, (int)dfsBuffer.length - 1 );
-            Clay_LayoutElement *currentElement = currentElementTreeNode->layoutElement;
-            Clay_LayoutConfig  *layoutConfig   = currentElement->isTextElement ? &CLAY_LAYOUT_DEFAULT : &currentElement->config.layout;
-            Clay_Vector2        scrollOffset   = CLAY__DEFAULT_STRUCT;
+            Clay__LayoutElementTreeNode *currentElementTreeNode = Clay::Array_Get( &dfsBuffer, (int)dfsBuffer.length - 1 );
+            Clay_LayoutElement          *currentElement         = currentElementTreeNode->layoutElement;
+            Clay_LayoutConfig *layoutConfig = currentElement->isTextElement ? &CLAY_LAYOUT_DEFAULT : &currentElement->config.layout;
+            Clay_Vector2       scrollOffset = CLAY__DEFAULT_STRUCT;
 
             // DFS is returning back upwards
             if( context->treeNodeVisited.internalArray[dfsBuffer.length - 1] )
@@ -1989,7 +1983,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
             context->treeNodeVisited.internalArray[dfsBuffer.length - 1] = true;
             Clay_BoundingBox currentElementBoundingBox = { currentElementTreeNode->position.x, currentElementTreeNode->position.y,
                                                            currentElement->dimensions.width, currentElement->dimensions.height };
-            Clay__ScrollContainerDataInternal *scrollContainerData = CLAY__NULL;
+            Clay__ScrollContainerDataInternal *scrollContainerData = nullptr;
             if( !currentElement->isTextElement )
             {
                 if( useStoredBoundingBoxes && currentElement->config.transition.handler )
@@ -2071,7 +2065,7 @@ void Clay__CalculateFinalLayout( float deltaTime, bool useStoredBoundingBoxes, b
                     for( int32_t lineIndex = 0; lineIndex < currentElement->textElementData.wrappedLines.length; ++lineIndex )
                     {
                         Clay__WrappedTextLine *wrappedLine =
-                            Clay__WrappedTextLineArraySlice_Get( &currentElement->textElementData.wrappedLines, lineIndex );
+                            Clay::ArraySlice_Get( &currentElement->textElementData.wrappedLines, lineIndex );
                         if( wrappedLine->line.length == 0 )
                         {
                             yPosition += finalLineHeight;
@@ -2413,7 +2407,7 @@ void *Clay__Array_Allocate_Arena( int32_t capacity, uint32_t itemSize, Clay_Aren
                                       "capacity of the arena passed to Clay_Initialize()" ),
             .userData  = Clay::GetCurrentContext()->errorHandler.userData } );
     }
-    return CLAY__NULL;
+    return nullptr;
 }
 
 bool Clay__Array_RangeCheck( int32_t index, int32_t length )
@@ -2517,7 +2511,7 @@ void Clay_SetPointerState( Clay_Vector2 position, bool isPointerDown )
     for( int32_t rootIndex = context->layoutElementTreeRoots.length - 1; rootIndex >= 0; --rootIndex )
     {
         dfsBuffer.length                  = 0;
-        Clay__LayoutElementTreeRoot *root = Clay__LayoutElementTreeRootArray_Get( &context->layoutElementTreeRoots, rootIndex );
+        Clay__LayoutElementTreeRoot *root = Clay::Array_Get( &context->layoutElementTreeRoots, rootIndex );
         Clay::Array_Add( &dfsBuffer, (int32_t)root->layoutElementIndex );
         context->treeNodeVisited.internalArray[0] = false;
         bool found                                = false;
@@ -2591,7 +2585,7 @@ void Clay_SetPointerState( Clay_Vector2 position, bool isPointerDown )
                         {
                             mapItem->onHoverFunction( mapItem->elementId, context->pointerInfo, mapItem->hoverFunctionUserData );
                         }
-                        Clay_ElementIdArray_Add( &context->pointerOverIds, mapItem->elementId );
+                        Clay::Array_Add( &context->pointerOverIds, mapItem->elementId );
                     }
                     found = true;
                 }
@@ -2717,13 +2711,13 @@ void Clay_UpdateScrollContainers( bool enableDragScrolling, Clay_Vector2 scrollD
                                                              context->pointerInfo.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME );
     // Don't apply scroll events to ancestors of the inner element
     int32_t                            highestPriorityElementIndex = -1;
-    Clay__ScrollContainerDataInternal *highestPriorityScrollData   = CLAY__NULL;
+    Clay__ScrollContainerDataInternal *highestPriorityScrollData   = nullptr;
     for( int32_t i = 0; i < context->scrollContainerDatas.length; i++ )
     {
         Clay__ScrollContainerDataInternal *scrollData = Clay::Array_Get( &context->scrollContainerDatas, i );
         if( !scrollData->openThisFrame )
         {
-            Clay__ScrollContainerDataInternalArray_RemoveSwapback( &context->scrollContainerDatas, i );
+            Clay::Array_RemoveSwapback( &context->scrollContainerDatas, i );
             continue;
         }
         scrollData->openThisFrame                  = false;
@@ -2731,7 +2725,7 @@ void Clay_UpdateScrollContainers( bool enableDragScrolling, Clay_Vector2 scrollD
         // Element isn't rendered this frame but scroll offset has been retained
         if( !hashMapItem )
         {
-            Clay__ScrollContainerDataInternalArray_RemoveSwapback( &context->scrollContainerDatas, i );
+            Clay::Array_RemoveSwapback( &context->scrollContainerDatas, i );
             continue;
         }
 
@@ -2783,7 +2777,7 @@ void Clay_UpdateScrollContainers( bool enableDragScrolling, Clay_Vector2 scrollD
 
         for( int32_t j = 0; j < context->pointerOverIds.length; ++j )
         { // TODO n & m are small here but this being n*m gives me the creeps
-            if( scrollData->layoutElement->id == Clay_ElementIdArray_Get( &context->pointerOverIds, j )->id )
+            if( scrollData->layoutElement->id == Clay::Array_Get( &context->pointerOverIds, j )->id )
             {
                 highestPriorityElementIndex = j;
                 highestPriorityScrollData   = scrollData;
@@ -2907,11 +2901,11 @@ void Clay__CloneElementsWithExitTransition()
             Clay::Array<int32_t> bfsBuffer = context->openLayoutElementStack;
             bfsBuffer.length               = 0;
             Clay_LayoutElement *newElement =
-                Clay_LayoutElementArray_Set_DontTouchLength( &context->layoutElements, nextIndex, *data->elementThisFrame );
-            Clay__StringArray_Set_DontTouchLength(
+                Clay::Array_Set_DontTouchLength( &context->layoutElements, nextIndex, *data->elementThisFrame );
+            Clay::Array_Set_DontTouchLength(
                 &context->layoutElementIdStrings, nextIndex,
-                *Clay__StringArray_GetCheckCapacity( &context->layoutElementIdStrings,
-                                                     data->elementThisFrame - context->layoutElements.internalArray ) );
+                *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings,
+                                               data->elementThisFrame - context->layoutElements.internalArray ) );
             Clay::Array_Add( &bfsBuffer, nextIndex );
             data->elementThisFrame = newElement;
             nextIndex--;
@@ -2919,21 +2913,21 @@ void Clay__CloneElementsWithExitTransition()
             int32_t bufferIndex = 0;
             while( bufferIndex < bfsBuffer.length )
             {
-                Clay_LayoutElement *layoutElement = Clay_LayoutElementArray_GetCheckCapacity(
-                    &context->layoutElements, Clay::Array_GetValue( &bfsBuffer, bufferIndex ) );
+                Clay_LayoutElement *layoutElement =
+                    Clay::Array_GetCheckCapacity( &context->layoutElements, Clay::Array_GetValue( &bfsBuffer, bufferIndex ) );
                 bufferIndex++;
                 for( int j = layoutElement->children.length - 1; j >= 0; --j )
                 {
                     Clay_LayoutElement *childElement =
-                        Clay_LayoutElementArray_GetCheckCapacity( &context->layoutElements, layoutElement->children.elements[j] );
+                        Clay::Array_GetCheckCapacity( &context->layoutElements, layoutElement->children.elements[j] );
                     Clay::Array_Add( &bfsBuffer, nextIndex );
                     Clay_LayoutElement *newChildElement =
-                        Clay_LayoutElementArray_Set_DontTouchLength( &context->layoutElements, nextIndex, *childElement );
-                    Clay__StringArray_Set_DontTouchLength(
+                        Clay::Array_Set_DontTouchLength( &context->layoutElements, nextIndex, *childElement );
+                    Clay::Array_Set_DontTouchLength(
                         &context->layoutElementIdStrings, nextIndex,
-                        *Clay__StringArray_GetCheckCapacity( &context->layoutElementIdStrings,
-                                                             childElement - context->layoutElements.internalArray ) );
-                    Clay__int32_tArray_Set_DontTouchLength( &context->layoutElementChildren, nextChildIndex, nextIndex );
+                        *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings,
+                                                       childElement - context->layoutElements.internalArray ) );
+                    Clay::Array_Set_DontTouchLength( &context->layoutElementChildren, nextChildIndex, nextIndex );
                     nextIndex--;
                     nextChildIndex--;
                 }
@@ -3021,7 +3015,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
         if( !data->transitionOut &&
             ( hashMapItem->generation <= context->generation || !hashMapItem->layoutElement->config.transition.handler ) )
         {
-            Clay__TransitionDataInternalArray_RemoveSwapback( &context->transitionDatas, i );
+            Clay::Array_RemoveSwapback( &context->transitionDatas, i );
             i--;
             continue;
         }
@@ -3080,7 +3074,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                     data->elementThisFrame         = Clay::Array_Add( &context->layoutElements, *data->elementThisFrame );
                     int32_t exitingElementIndex    = data->elementThisFrame - context->layoutElements.internalArray;
                     Clay::Array_Add( &context->layoutElementIdStrings,
-                                     *Clay__StringArray_GetCheckCapacity( &context->layoutElementIdStrings, exitingElementIndex ) );
+                                     *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, exitingElementIndex ) );
                     Clay::Array_Add(
                         &context->layoutElementClipElementIds,
                         *Clay__int32_tArray_GetCheckCapacity( &context->layoutElementClipElementIds, exitingElementIndex ) );
@@ -3088,8 +3082,8 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                     int32_t bufferIndex = 0;
                     while( bufferIndex < bfsBuffer.length )
                     {
-                        Clay_LayoutElement *layoutElement = Clay_LayoutElementArray_GetCheckCapacity(
-                            &context->layoutElements, Clay::Array_GetValue( &bfsBuffer, bufferIndex ) );
+                        Clay_LayoutElement *layoutElement =
+                            Clay::Array_GetCheckCapacity( &context->layoutElements, Clay::Array_GetValue( &bfsBuffer, bufferIndex ) );
                         Clay_LayoutElementHashMapItem *bfsMapItem = Clay__GetHashMapItem( layoutElement->id );
                         // Children of exiting elements may have been moved elsewhere in the layout, this prevents a duplicate ID error
                         // if they still exist.
@@ -3100,8 +3094,8 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                             uint16_t newChildrenLength = layoutElement->children.length;
                             for( int j = 0; j < layoutElement->children.length; ++j )
                             {
-                                Clay_LayoutElement *childElement = Clay_LayoutElementArray_GetCheckCapacity(
-                                    &context->layoutElements, layoutElement->children.elements[j] );
+                                Clay_LayoutElement *childElement =
+                                    Clay::Array_GetCheckCapacity( &context->layoutElements, layoutElement->children.elements[j] );
                                 Clay_LayoutElementHashMapItem *childMapItem = Clay__GetHashMapItem( childElement->id );
                                 if( childMapItem->generation <= context->generation )
                                 {
@@ -3114,7 +3108,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                                     Clay_LayoutElement *newChildElement   = Clay::Array_Add( &context->layoutElements, *childElement );
                                     Clay::Array_Add(
                                         &context->layoutElementIdStrings,
-                                        *Clay__StringArray_GetCheckCapacity( &context->layoutElementIdStrings, childElementIndex ) );
+                                        *Clay::Array_GetCheckCapacity( &context->layoutElementIdStrings, childElementIndex ) );
                                     Clay::Array_Add( &context->layoutElementClipElementIds,
                                                      *Clay__int32_tArray_GetCheckCapacity( &context->layoutElementClipElementIds,
                                                                                            childElementIndex ) );
@@ -3184,7 +3178,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                 }
                 else
                 {
-                    Clay__TransitionDataInternalArray_RemoveSwapback( &context->transitionDatas, i );
+                    Clay::Array_RemoveSwapback( &context->transitionDatas, i );
                     i--;
                     continue;
                 }
@@ -3199,7 +3193,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
             if( Clay::Array_Get( &context->transitionDatas, j )->elementId ==
                 Clay::Array_GetValue( &elementIdsToRemoveTransitions, i ) )
             {
-                Clay__TransitionDataInternalArray_RemoveSwapback( &context->transitionDatas, j );
+                Clay::Array_RemoveSwapback( &context->transitionDatas, j );
                 break;
             }
         }
@@ -3396,7 +3390,7 @@ Clay_RenderCommandArray Clay_EndLayout( float deltaTime )
                             }
                             else if( transitionData->state == CLAY_TRANSITION_STATE_EXITING )
                             {
-                                Clay__TransitionDataInternalArray_RemoveSwapback( &context->transitionDatas, i );
+                                Clay::Array_RemoveSwapback( &context->transitionDatas, i );
                             }
                         }
                     }
@@ -3526,7 +3520,7 @@ bool Clay_Hovered( void )
     Clay_LayoutElement *openLayoutElement = Clay__GetOpenLayoutElement();
     for( int32_t i = 0; i < context->pointerOverIds.length; ++i )
     {
-        if( Clay_ElementIdArray_Get( &context->pointerOverIds, i )->id == openLayoutElement->id )
+        if( Clay::Array_Get( &context->pointerOverIds, i )->id == openLayoutElement->id )
         {
             return true;
         }
@@ -3554,7 +3548,7 @@ bool Clay_PointerOver( Clay_ElementId elementId )
     Clay_Context *context = Clay::GetCurrentContext();
     for( int32_t i = 0; i < context->pointerOverIds.length; ++i )
     {
-        if( Clay_ElementIdArray_Get( &context->pointerOverIds, i )->id == elementId.id )
+        if( Clay::Array_Get( &context->pointerOverIds, i )->id == elementId.id )
         {
             return true;
         }
