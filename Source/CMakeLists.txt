@@ -11,7 +11,14 @@ add_library(SkiaGui STATIC
 )
 
 find_package(OpenGL REQUIRED)
-target_link_libraries(SkiaGui PUBLIC glfw opengl32)
+set(LIBRARIES glfw)
+if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    list(APPEND LIBRARIES opengl32)
+else()
+    list(APPEND LIBRARIES GL)
+endif()
+
+target_link_libraries(SkiaGui PUBLIC ${LIBRARIES})
 target_include_directories(SkiaGui PUBLIC 
     imgui 
     imgui/backends

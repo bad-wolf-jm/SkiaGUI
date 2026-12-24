@@ -13,7 +13,6 @@
 
 #include <cstdio>
 #include <iostream>
-// #include <unistd.h>
 
 #include "GLFW/glfw3.h"
 
@@ -34,12 +33,14 @@
 #include "include/core/SkSurface.h"
 #include "include/core/SkTypeface.h"
 
-// #include "include/ports/SkFontMgr_fontconfig.h"
-
 #if defined( _WIN32 )
 // #    include "font_find_windows.h"
 // #    include "font_find_windows.cpp"
 #    include "include/ports/SkTypeface_win.h"
+#else
+#    include "include/ports/SkFontMgr_fontconfig.h"
+#    include "include/ports/SkFontScanner_FreeType.h"
+#    include <unistd.h>
 #endif
 
 void HandleClayErrors( Clay_ErrorData errorData )

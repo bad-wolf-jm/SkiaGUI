@@ -11,13 +11,22 @@ add_executable(test_2
 
 target_include_directories(test_2 PUBLIC ../../ThirdParty/skia/src)
 target_link_directories(test_2 PUBLIC ../../ThirdParty/skia/out/Release)
-target_link_libraries(test_2 PUBLIC 
-    SkiaGui 
-    # freetype
-    # fontconfig
-    # GL
-    opengl32
-    skia
-    glfw
-    Dwrite
-)
+
+set(LIBRARIES SkiaGui skia glfw)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    list(APPEND LIBRARIES opengl32 Dwrite)
+else()
+    list(APPEND LIBRARIES GL freetype fontconfig)
+endif()
+
+target_link_libraries(test_2 PUBLIC ${LIBRARIES}) 
+#     SkiaGui 
+#     # freetype
+#     # fontconfig
+#     # GL
+#     opengl32
+#     skia
+#     glfw
+#     Dwrite
+# )
