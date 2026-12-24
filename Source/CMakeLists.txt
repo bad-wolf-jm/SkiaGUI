@@ -2,6 +2,7 @@
 add_library(SkiaGui STATIC
     clay/clay.cpp
     clay/clay_api.cpp
+    clay/elements.cpp
     clay/render_skia.cpp
 )
 

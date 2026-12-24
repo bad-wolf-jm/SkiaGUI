@@ -1,5 +1,6 @@
 #include "test_layout.h"
 #include "clay_internal.h"
+#include "elements.h"
 
 #include <array>
 #include <clay_api.h>
@@ -42,32 +43,14 @@ auto FOREGROUND_TRACKER_VERSION = Clay_Color{ 0xf7, 0x76, 0x8e, 0xFF };
 bool          is_transmitting   = false;
 const int32_t default_font_size = 15;
 
-void Fill()
-{
-    Clay::OpenElement();
-    Clay_LayoutConfig _fill_layout{};
-    _fill_layout.sizing = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-    Clay::ConfigureOpenElement( { .layout = _fill_layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-    Clay::CloseElement();
-}
-
-template <typename... _Args>
-void Text( Clay_Color color, int32_t font_size, std::format_string<_Args...> fm, _Args &&...args )
-{
-    auto [chars, max_length] = Clay::Internal::GetStringArenaNextAllocation();
-
-    auto [out, length] = std::format_to_n( chars.ptr, max_length, fm, args... );
-    auto strlength     = std::min( (int32_t)length, max_length );
-
-    Clay::Internal::UpdateStringArena( strlength );
-
-    auto                   string = Clay_String{ .isStaticallyAllocated = false, .length = (int32_t)strlength, .chars = chars.ptr };
-    Clay_TextElementConfig config{};
-    config.fontSize  = font_size;
-    config.textColor = color;
-    config.fontId    = 0;
-    Clay::OpenTextElement( string, config );
-}
+// void Fill()
+// {
+//     Clay::OpenElement();
+//     Clay_LayoutConfig _fill_layout{};
+//     _fill_layout.sizing = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+//     Clay::ConfigureOpenElement( { .layout = _fill_layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+//     Clay::CloseElement();
+// }
 
 void RenderHeaderSection()
 {
@@ -85,11 +68,11 @@ void RenderHeaderSection()
         int major    = 12;
         int minor    = 0;
         int revision = 0;
-        Text( FOREGROUND, default_font_size, "V{}.{}.{}", major, minor, revision );
+        Clay::Text( FOREGROUND, default_font_size, "V{}.{}.{}", major, minor, revision );
     }
     Clay::CloseElement();
 
-    Fill();
+    Clay::Fill();
 
     Clay::OpenElement();
     {
@@ -102,11 +85,11 @@ void RenderHeaderSection()
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "R10SS-3DS (Simulator)" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Text( FOREGROUND, default_font_size, "{}", "192.168.1.199" );
+        Clay::Text( FOREGROUND, default_font_size, "{}", "192.168.1.199" );
     }
     Clay::CloseElement();
 
-    Fill();
+    Clay::Fill();
 
     Clay::OpenElement();
     {
@@ -292,7 +275,7 @@ void RenderInfoSection()
     }
     Clay::CloseElement();
 
-    Fill();
+    Clay::Fill();
 
     Clay::OpenElement();
     {
@@ -332,7 +315,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "VOLTAGE:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -340,7 +323,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CURRENT:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -348,7 +331,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CPU TEMP:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -356,7 +339,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RF TEMP:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -364,14 +347,14 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CELL SIZE:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
         Clay::OpenElement();
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BEAMS:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -379,7 +362,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RANGE CELLS:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -387,14 +370,14 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "DOPPLER BINS:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
         Clay::OpenElement();
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "AZ POS:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -402,14 +385,14 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "DETECTION THRESHOLD:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
         Clay::OpenElement();
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "GEOPOS:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -417,7 +400,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BASE AZIMUTH:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -425,7 +408,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BASE AZIMUTH RATE:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -433,7 +416,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BASE ELEVATION:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -441,7 +424,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BASE AZ OFFSET:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -449,7 +432,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "BASE TILT OFFSET:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -457,7 +440,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "ACCELEROMETER:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -465,7 +448,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "MAGNETOMETER:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -473,7 +456,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "SECTOR START:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
 
@@ -481,7 +464,7 @@ void RenderMainContents()
         Clay::ConfigureOpenElement( { .layout = _layout_1, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "SECTOR END:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Fill();
+        Clay::Fill();
         Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
         Clay::CloseElement();
     }
