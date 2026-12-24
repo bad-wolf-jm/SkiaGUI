@@ -1,17 +1,12 @@
 
 add_library(SkiaGui STATIC
-    imgui/imgui.cpp
-    imgui/imgui_draw.cpp
-    imgui/imgui_demo.cpp
-    imgui/imgui_tables.cpp
-    imgui/imgui_widgets.cpp
-    imgui/imgui_widgets.cpp
-    imgui/backends/imgui_impl_opengl3.cpp
-    imgui/backends/imgui_impl_glfw.cpp
+    clay/clay.cpp
+    clay/clay_api.cpp
+    clay/render_skia.cpp
 )
 
 find_package(OpenGL REQUIRED)
-set(LIBRARIES glfw)
+set(LIBRARIES glfw  skia)
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     list(APPEND LIBRARIES opengl32)
 else()
@@ -19,7 +14,8 @@ else()
 endif()
 
 target_link_libraries(SkiaGui PUBLIC ${LIBRARIES})
-target_include_directories(SkiaGui PUBLIC 
-    imgui 
-    imgui/backends
+target_link_directories(SkiaGui PUBLIC ../ThirdParty/skia/out/Release)
+target_include_directories(SkiaGui PUBLIC
+    clay
+   ../ThirdParty/skia/src
 )
