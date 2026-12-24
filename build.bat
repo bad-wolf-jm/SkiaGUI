@@ -2,7 +2,7 @@
 
 setlocal EnableDelayedExpansion
 
-set build_type=Release
+set build_type=Debug
 set build_generator=Ninja
 set build_target=x64
 set install_folder=install
@@ -18,6 +18,6 @@ where /Q cl.exe || (
 	call "!VS!\Common7\Tools\vsdevcmd.bat" -arch=x64 -host_arch=%build_target% || exit /b 1
 )
 
-cmake -B %build_folder% -G %build_generator% . -Wno-dev -DCMAKE_BUILD_TYPE=%build_type% -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded$<$<CONFIG:Debug>:Debug>"
+cmake -B %build_folder% -G %build_generator% . -Wno-dev -DCMAKE_BUILD_TYPE=%build_type%
 cmake --build %build_folder%
 
