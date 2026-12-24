@@ -89,7 +89,8 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
             paint.setAlpha( color.a );
             SkFontMetrics metrics;
             SkScalar      _ = font.getMetrics( &metrics );
-            canvas->drawString( text.chars, (int)boundingBox.x, (int)boundingBox.y - metrics.fAscent, font, paint );
+            canvas->drawSimpleText( text.chars, text.length, SkTextEncoding::kUTF8, (int)boundingBox.x,
+                                    (int)boundingBox.y - metrics.fAscent, font, paint );
 
             break;
         }

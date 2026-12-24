@@ -6,6 +6,7 @@
 #include "clay_types.h"
 #include <array>
 #include <format>
+#include <iostream>
 #include <iterator>
 #include <span>
 
@@ -59,10 +60,12 @@ void Text( Clay_Color color, int32_t font_size, std::format_string<_Args...> fm,
     char         *chars      = (char *)( context->dynamicStringData.internalArray + context->dynamicStringData.length );
     int32_t       max_length = ( context->dynamicStringData.capacity - context->dynamicStringData.length );
 
-    auto res  = std::format_to_n( chars, max_length, fm, args... );
-    auto size = std::min( (int32_t)res.size, max_length );
+    auto [out, length] = std::format_to_n( chars, max_length, fm, args... );
+    auto strlength     = std::min( (int32_t)length, max_length );
 
-    auto                   string = CLAY__INIT( Clay_String ){ .length = size, .chars = chars };
+    context->dynamicStringData.length += strlength;
+
+    auto                   string = Clay_String{ .isStaticallyAllocated = false, .length = (int32_t)strlength, .chars = chars };
     Clay_TextElementConfig config{};
     config.fontSize  = font_size;
     config.textColor = color;
@@ -78,7 +81,8 @@ void RenderHeaderSection()
         _layout.sizing          = { .width = CLAY_SIZING_FIXED( 100 ), .height = CLAY_SIZING_GROW( 0 ) };
         _layout.padding         = CLAY_PADDING_ALL( 10 );
         _layout.childGap        = 10;
-        _layout.layoutDirection = CLAY_TOP_TO_BOTTOM, _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+        _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+        _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "XTRACKER" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
@@ -97,7 +101,8 @@ void RenderHeaderSection()
         _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
         _layout.padding         = CLAY_PADDING_ALL( 10 );
         _layout.childGap        = 8;
-        _layout.layoutDirection = CLAY_TOP_TO_BOTTOM, _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+        _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+        _layout.childAlignment  = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "R10SS-3DS (Simulator)" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
