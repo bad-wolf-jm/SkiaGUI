@@ -15,7 +15,7 @@ else()
 endif()
 
 target_link_libraries(SkiaGui PUBLIC ${LIBRARIES})
-target_link_directories(SkiaGui PUBLIC ../ThirdParty/skia/out/Debug)
+target_link_directories(SkiaGui PUBLIC ../ThirdParty/skia/out/Release)
 target_include_directories(SkiaGui PUBLIC
     clay
    ../ThirdParty/skia/src

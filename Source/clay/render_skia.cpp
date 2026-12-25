@@ -8,10 +8,12 @@
 #include "stdlib.h"
 
 #include "include/core/SkFont.h"
+#include "include/core/SkTextBlob.h"
 #include "include/core/SkTypeface.h"
 #include <include/core/SkCanvas.h>
 #include <include/core/SkFont.h>
 #include <include/core/SkRRect.h>
+#include <iostream>
 
 bool Clay_PointIsInsideRect( Clay_Vector2 point, Clay_BoundingBox rect )
 {
@@ -24,12 +26,14 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     auto  fontSize = config->fontSize;
     auto *typeface = (sk_sp<SkTypeface> *)userData;
 
-    SkFont font( *typeface, fontSize );
+    SkFont        font( *typeface, fontSize );
+    SkFontMetrics metrics;
+    SkScalar      lineHeight = font.getMetrics( &metrics );
 
     SkRect bounds;
     font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
-    Clay_Dimensions textSize = { bounds.width(), bounds.height() };
+    Clay_Dimensions textSize = { bounds.width(), lineHeight };
 
     return textSize;
 }
