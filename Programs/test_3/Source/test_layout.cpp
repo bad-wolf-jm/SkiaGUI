@@ -43,15 +43,6 @@ auto FOREGROUND_TRACKER_VERSION = Clay_Color{ 0xf7, 0x76, 0x8e, 0xFF };
 bool          is_transmitting   = false;
 const int32_t default_font_size = 15;
 
-// void Fill()
-// {
-//     Clay::OpenElement();
-//     Clay_LayoutConfig _fill_layout{};
-//     _fill_layout.sizing = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-//     Clay::ConfigureOpenElement( { .layout = _fill_layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
-//     Clay::CloseElement();
-// }
-
 void RenderHeaderSection()
 {
     Clay::OpenElement();
@@ -98,21 +89,26 @@ void RenderHeaderSection()
         xmit_button_layout.padding        = CLAY_PADDING_ALL( 10 );
         xmit_button_layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
         Clay_ElementDeclaration xmit_button_decl{};
-        xmit_button_decl.layout = xmit_button_layout;
+        xmit_button_decl.layout    = xmit_button_layout;
+        xmit_button_decl.clickable = true;
         if( is_transmitting )
             xmit_button_decl.backgroundColor = tokyo_red;
         else
             xmit_button_decl.backgroundColor = tokyo_green;
         Clay::ConfigureOpenElement( xmit_button_decl );
+        if( Clay_Clicked() )
+        {
+            is_transmitting = !is_transmitting;
+        }
         Clay_TextElementConfig xmit_button_text{};
+        xmit_button_text.fontId   = 0;
+        xmit_button_text.fontSize = default_font_size;
         if( is_transmitting )
             xmit_button_text.textColor = tokyo_fg;
         else
             xmit_button_text.textColor = tokyo_bg;
-        xmit_button_text.fontId   = 0;
-        xmit_button_text.fontSize = default_font_size;
-        auto const text_stby      = CLAY_STRING( "XMIT" );
-        auto const text_xmit      = CLAY_STRING( "STBY" );
+        auto const text_stby = CLAY_STRING( "XMIT" );
+        auto const text_xmit = CLAY_STRING( "STBY" );
         if( is_transmitting )
             Clay::OpenTextElement( text_xmit, xmit_button_text );
         else
@@ -180,8 +176,21 @@ void RenderInfoSection()
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "LAT:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+
+        Clay::OpenElement();
+        {
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 0 );
+            _layout.childGap        = 2;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ),
+                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
     }
     Clay::CloseElement();
     Clay::OpenElement();
@@ -189,13 +198,25 @@ void RenderInfoSection()
         Clay_LayoutConfig _layout{};
         _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
         _layout.padding         = CLAY_PADDING_ALL( 0 );
-        _layout.childGap        = 10;
+        _layout.childGap        = 5;
         _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "LON:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenElement();
+        {
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 0 );
+            _layout.childGap        = 2;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ),
+                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
     }
     Clay::CloseElement();
 
@@ -225,8 +246,20 @@ void RenderInfoSection()
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "HEADING:" ),
                                { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenElement();
+        {
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 0 );
+            _layout.childGap        = 2;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ),
+                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
     }
     Clay::CloseElement();
 
@@ -240,8 +273,20 @@ void RenderInfoSection()
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "PITCH:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenElement();
+        {
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 0 );
+            _layout.childGap        = 2;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ),
+                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
     }
     Clay::CloseElement();
 
@@ -255,8 +300,20 @@ void RenderInfoSection()
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "ROLL:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenElement();
+        {
+            Clay_LayoutConfig _layout{};
+            _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = CLAY_PADDING_ALL( 0 );
+            _layout.childGap        = 2;
+            _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+            _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
+            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+            Clay::OpenTextElement( CLAY_STRING( "00.000" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+            Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ),
+                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
     }
     Clay::CloseElement();
 
@@ -265,13 +322,13 @@ void RenderInfoSection()
         Clay_LayoutConfig _layout{};
         _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
         _layout.padding         = CLAY_PADDING_ALL( 0 );
-        _layout.childGap        = 10;
+        _layout.childGap        = 2;
         _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RANGE:" ), { .textColor = FOREGROUND_DIM, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "0.0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
-        Clay::OpenTextElement( CLAY_STRING( "\xC2\xB0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenTextElement( CLAY_STRING( "5000.0" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        Clay::OpenTextElement( CLAY_STRING( "m" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
     }
     Clay::CloseElement();
 
@@ -487,7 +544,7 @@ Clay_RenderCommandArray test_layout()
     {
         Clay_Sizing layoutExpand = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
         auto        _layout      = Clay_LayoutConfig{
-            .sizing = layoutExpand, .padding = { 0, 0, 0, 0 }, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM };
+                        .sizing = layoutExpand, .padding = { 0, 0, 0, 0 }, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM };
 
         Clay::ConfigureOpenElement( Clay_ElementDeclaration{ .layout = _layout, .backgroundColor = Clay_Color{ 255, 61, 51, 255 } } );
         Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "HeaderBar" ), 0 ) );
