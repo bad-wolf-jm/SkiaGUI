@@ -56,6 +56,15 @@ void framebuffer_size_callback( GLFWwindow *win, int w, int h )
     glfwSwapBuffers( win );
 }
 
+Clay_Vector2 g_scrollDelta = { 0.0f, 0.0f };
+double       g_lastTime    = 0.0;
+double       g_deltaTime   = 0.0;
+void         scroll_callback( GLFWwindow *window, double xoffset, double yoffset )
+{
+    g_scrollDelta.x += xoffset;
+    g_scrollDelta.y += yoffset;
+}
+
 int main()
 {
     glfwInit();
@@ -73,11 +82,11 @@ int main()
     }
 
     glfwSetFramebufferSizeCallback( win, framebuffer_size_callback );
+    glfwSetScrollCallback( win, scroll_callback );
     glfwMakeContextCurrent( win );
     glfwSwapInterval( 1 ); // vsync
 
     // Create GPU context from current GL context
-    grCtx = GrDirectContexts::MakeGL( nullptr );
 
     int width  = 0;
     int height = 0;
@@ -86,6 +95,7 @@ int main()
     // Wrap default framebuffer
     fbInfo.fFBOID  = 0;
     fbInfo.fFormat = GL_RGBA8;
+    grCtx          = GrDirectContexts::MakeGL( nullptr );
     target         = GrBackendRenderTargets::MakeGL( width, height, 1, 0, fbInfo );
     surface        = SkSurfaces::WrapBackendRenderTarget( grCtx.get(), target, kBottomLeft_GrSurfaceOrigin, kRGBA_8888_SkColorType,
                                                           SkColorSpace::MakeSRGB(), nullptr );
@@ -94,8 +104,6 @@ int main()
     SkFontStyle      fontstyle( 300, 5, SkFontStyle::kUpright_Slant );
     sk_sp<SkFontMgr> fm = SkFontMgr_New_FontConfig( nullptr, SkFontScanner_Make_FreeType() );
     typeface            = fm->matchFamilyStyle( "JetBrainsMono Nerd Font Mono", fontstyle );
-    if( typeface == nullptr )
-        std::cout << "font not found" << std::endl;
 #else
     std::wstring     font_name = L"Consolas";
     SkFontStyle      fontstyle( 300, 5, SkFontStyle::kUpright_Slant );
@@ -112,27 +120,28 @@ int main()
     uint64_t   totalMemorySize = Clay_MinMemorySize();
     Clay_Arena arena           = Clay_CreateArenaWithCapacityAndMemory( totalMemorySize, malloc( totalMemorySize ) );
     Clay_Initialize( arena, Clay_Dimensions{ .width = (float)width, .height = (float)height }, Clay_ErrorHandler{ HandleClayErrors } );
-
-    // Tell clay how to measure text
     Clay_SetMeasureTextFunction( Console_MeasureText, (void *)&typeface );
-    // ClayVideoDemo_Data demoData = ClayVideoDemo_Initialize();
-
-    // auto *ctx = Clay::GetCurrentContext();
-    //  ctx->Style.InitDark();
-    // Clay::Style st;
-    // st.InitDark();
+    // Clay_SetDebugModeEnabled(true);
 
     while( !glfwWindowShouldClose( win ) )
     {
-        glfwWaitEvents();
+        glfwPollEvents();
 
         glfwGetWindowSize( win, &width, &height );
         double xpos, ypos;
         glfwGetCursorPos( win, &xpos, &ypos );
-        bool isMouseDown = false;
+        bool isMouseDown = glfwGetMouseButton( win, GLFW_MOUSE_BUTTON_LEFT ) == GLFW_PRESS;
+
+        Clay_Vector2 scrollDelta = g_scrollDelta;
+        g_scrollDelta            = { 0.0f, 0.0f };
+
+        double now  = glfwGetTime();
+        g_deltaTime = ( now - g_lastTime ) * 1000.0;
+        g_lastTime  = now;
 
         Clay_SetLayoutDimensions( Clay_Dimensions{ (float)width, (float)height } );
         Clay_SetPointerState( Clay_Vector2{ .x = (float)xpos, .y = (float)ypos }, isMouseDown );
+        Clay_UpdateScrollContainers( true, scrollDelta, g_deltaTime );
 
         Clay_RenderCommandArray renderCommands = test_layout();
 
