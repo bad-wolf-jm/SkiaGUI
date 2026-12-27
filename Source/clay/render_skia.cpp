@@ -31,9 +31,9 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     SkScalar      lineHeight = font.getMetrics( &metrics );
 
     SkRect bounds;
-    font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
+    auto width = font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
-    Clay_Dimensions textSize = { bounds.width(), lineHeight };
+    Clay_Dimensions textSize = { width, lineHeight };
 
     return textSize;
 }
