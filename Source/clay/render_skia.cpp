@@ -31,7 +31,7 @@ Clay_Dimensions Console_MeasureText( Clay_StringSlice text, Clay_TextElementConf
     SkScalar      lineHeight = font.getMetrics( &metrics );
 
     SkRect bounds;
-    auto width = font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
+    auto   width = font.measureText( text.chars, text.length, SkTextEncoding::kUTF8, &bounds );
 
     Clay_Dimensions textSize = { width, lineHeight };
 
@@ -110,20 +110,22 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
                                         { cornerRadius.bottomLeft, cornerRadius.bottomLeft } };
 
             // Different border widths per side Outer rrect includes the border
-            SkRRect        outer;
-            const SkVector outerRadii[4] = { { radii[0].fX + thickness.left, radii[0].fY + thickness.top },
-                                             { radii[1].fX + thickness.right, radii[1].fY + thickness.top },
-                                             { radii[2].fX + thickness.right, radii[2].fY + thickness.bottom },
-                                             { radii[3].fX + thickness.left, radii[3].fY + thickness.bottom } };
-            outer.setRectRadii( SkRect::MakeXYWH( boundingBox.x, boundingBox.y, boundingBox.width + thickness.left + thickness.right,
-                                                  boundingBox.height + thickness.top + thickness.bottom ),
-                                outerRadii );
+            SkRRect outer;
+            // const SkVector outerRadii[4] = { { radii[0].fX + thickness.left, radii[0].fY + thickness.top },
+            //                                  { radii[1].fX + thickness.right, radii[1].fY + thickness.top },
+            //                                  { radii[2].fX + thickness.right, radii[2].fY + thickness.bottom },
+            //                                  { radii[3].fX + thickness.left, radii[3].fY + thickness.bottom } };
+            outer.setRectRadii( SkRect::MakeXYWH( boundingBox.x, boundingBox.y, boundingBox.width, boundingBox.height ), radii );
 
             // Inner (content) rrect
             SkRRect inner;
-            inner.setRectRadii( SkRect::MakeXYWH( thickness.left, thickness.top, boundingBox.width, boundingBox.height ), radii );
+            inner.setRectRadii( SkRect::MakeXYWH( boundingBox.x + thickness.left, boundingBox.y + thickness.top,
+                                                  boundingBox.width - thickness.left - thickness.right,
+                                                  boundingBox.height - thickness.top - thickness.bottom ),
+                                radii );
 
             SkPaint paint;
+            paint.setStroke( false );
             paint.setAntiAlias( true );
             paint.setColor( SkColorSetRGB( color.r, color.g, color.b ) );
             paint.setAlpha( color.a );
@@ -144,6 +146,10 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
         {
             break;
         }
+        case CLAY_RENDER_COMMAND_TYPE_CUSTOM:
+        {
+            break;
+        }
         default:
         {
             // printf( "Error: unhandled render command." );
@@ -151,6 +157,4 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
         }
         }
     }
-
-    // Console_MoveCursor( -1, -1 ); // TODO make the user not be able to write
 }
