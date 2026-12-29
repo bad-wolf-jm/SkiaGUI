@@ -1,7 +1,7 @@
 is_official_build = true
 skia_pdf_subset_harfbuzz = false
 is_debug = false
-extra_cflags = [ "/MD" ]
+extra_cflags = [ "/MT" ]
 skia_use_system_harfbuzz = false
 skia_use_partition_alloc = false
 skia_use_system_libpng = false

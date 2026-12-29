@@ -1,11 +1,12 @@
 
+
 add_executable(test_3
     Source/test_layout.cpp
     Source/main.cpp
 )
 
 target_include_directories(test_3 PUBLIC ../../ThirdParty/skia/src)
-target_link_directories(test_3 PUBLIC ../../ThirdParty/skia/out/Release)
+target_link_directories(test_3 PUBLIC ../../ThirdParty/skia/out/Debug)
 
 set(LIBRARIES SkiaGui)
 
