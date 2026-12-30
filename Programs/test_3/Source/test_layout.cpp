@@ -42,7 +42,7 @@ void NumberWithUnit( Clay_String number, Clay_String unit, int32_t spacing = 2 )
     Clay::OpenElement();
     Clay_LayoutConfig _layout{};
     _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-    _layout.padding         = CLAY_PADDING_ALL( 0 );
+    _layout.padding         = CLAY_PADDING_ALL( 1 );
     _layout.childGap        = spacing;
     _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
     _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
@@ -52,34 +52,11 @@ void NumberWithUnit( Clay_String number, Clay_String unit, int32_t spacing = 2 )
     Clay::CloseElement();
 }
 
-Clay_LayoutConfig VerticalLayout()
-{
-    Clay_LayoutConfig _layout{};
-    _layout.padding         = CLAY_PADDING_ALL( 10 );
-    _layout.childGap        = 10;
-    _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
-    _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
-
-    return _layout;
-}
-
-Clay_LayoutConfig HorizontalLayout()
-{
-    Clay_LayoutConfig _layout{};
-    _layout.sizing          = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_FIT( 0 ) };
-    _layout.padding         = CLAY_PADDING_ALL( 0 );
-    _layout.childGap        = 10;
-    _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
-    _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
-
-    return _layout;
-}
-
 void RenderHeaderSection()
 {
     Clay::OpenElement();
     {
-        auto _layout   = VerticalLayout();
+        auto _layout   = Clay::VerticalLayout();
         _layout.sizing = { .width = CLAY_SIZING_FIXED( 100 ), .height = CLAY_SIZING_GROW( 0 ) };
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "XTRACKER" ),
@@ -95,7 +72,7 @@ void RenderHeaderSection()
 
     Clay::OpenElement();
     {
-        auto _layout           = VerticalLayout();
+        auto _layout           = Clay::VerticalLayout();
         _layout.sizing         = { .width = CLAY_SIZING_FIT( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
         _layout.padding        = CLAY_PADDING_ALL( 10 );
         _layout.childGap       = 8;
@@ -148,7 +125,7 @@ void RenderInfoSection()
 {
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "TRACKER:" ),
@@ -160,7 +137,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "SCAN" ), { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
@@ -173,7 +150,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "SCAN INTERVAL:" ),
@@ -184,7 +161,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "LAT:" ), { .textColor = FOREGROUND_LABEL, .fontId = 0, .fontSize = default_font_size } );
@@ -193,7 +170,7 @@ void RenderInfoSection()
     Clay::CloseElement();
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "LON:" ), { .textColor = FOREGROUND_LABEL, .fontId = 0, .fontSize = default_font_size } );
@@ -203,7 +180,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 10;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "SPEED:" ),
@@ -214,7 +191,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 10;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "HEADING:" ),
@@ -225,7 +202,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 10;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "PITCH:" ),
@@ -236,7 +213,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 10;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "ROLL:" ), { .textColor = FOREGROUND_LABEL, .fontId = 0, .fontSize = default_font_size } );
@@ -246,7 +223,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 2;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RANGE:" ),
@@ -259,7 +236,7 @@ void RenderInfoSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 2;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "00-00-0000" ),
@@ -275,7 +252,7 @@ void RenderFooterSection()
 {
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "STAP:" ), { .textColor = FOREGROUND_LABEL, .fontId = 0, .fontSize = default_font_size } );
@@ -284,7 +261,7 @@ void RenderFooterSection()
     Clay::CloseElement();
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CFAR:" ), { .textColor = FOREGROUND_LABEL, .fontId = 0, .fontSize = default_font_size } );
@@ -293,7 +270,7 @@ void RenderFooterSection()
     Clay::CloseElement();
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "DETECTION THRESHOLD:" ),
@@ -303,7 +280,7 @@ void RenderFooterSection()
     Clay::CloseElement();
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CELL SIZE:" ),
@@ -314,7 +291,7 @@ void RenderFooterSection()
     Clay::Fill();
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "INPUT VOLTAGE:" ),
@@ -325,7 +302,7 @@ void RenderFooterSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "INPUT CURRENT:" ),
@@ -336,7 +313,7 @@ void RenderFooterSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "CPU TEMPERATURE:" ),
@@ -347,7 +324,7 @@ void RenderFooterSection()
 
     Clay::OpenElement();
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
         Clay::OpenTextElement( CLAY_STRING( "RF TEMPERATURE:" ),
@@ -357,22 +334,22 @@ void RenderFooterSection()
     Clay::CloseElement();
 }
 
-void Box( Clay_Color backgroundColor, Clay_Color borderColor, float radius, float thickness )
-{
-    auto _layout     = Clay_LayoutConfig{};
-    _layout.sizing   = { CLAY_SIZING_FIXED( 250 ), CLAY_SIZING_FIXED( 150 ) };
-    _layout.padding  = { 5, 5, 5, 5 };
-    _layout.childGap = 0;
-    Clay_ElementDeclaration _element{};
-    _element.layout          = _layout;
-    _element.backgroundColor = backgroundColor;
-    _element.cornerRadius    = Clay_CornerRadius{ radius, radius, radius, radius };
-    _element.border          = Clay_BorderElementConfig{};
-    _element.border.color    = borderColor;
-    uint16_t th              = static_cast<uint16_t>( thickness );
-    _element.border.width    = Clay_BorderWidth{ th, th, th, th };
-    Clay::ConfigureOpenElement( _element );
-}
+// void Box( Clay_Color backgroundColor, Clay_Color borderColor, float radius, float thickness )
+// {
+//     auto _layout     = Clay_LayoutConfig{};
+//     _layout.sizing   = { CLAY_SIZING_FIXED( 250 ), CLAY_SIZING_FIXED( 150 ) };
+//     _layout.padding  = { 5, 5, 5, 5 };
+//     _layout.childGap = 0;
+//     Clay_ElementDeclaration _element{};
+//     _element.layout          = _layout;
+//     _element.backgroundColor = backgroundColor;
+//     _element.cornerRadius    = Clay_CornerRadius{ radius, radius, radius, radius };
+//     _element.border          = Clay_BorderElementConfig{};
+//     _element.border.color    = borderColor;
+//     uint16_t th              = static_cast<uint16_t>( thickness );
+//     _element.border.width    = Clay_BorderWidth{ th, th, th, th };
+//     Clay::ConfigureOpenElement( _element );
+// }
 
 struct WidgetRenderingData
 {
@@ -383,7 +360,7 @@ void RenderMainContents()
 {
     Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "row_0" ), 0 ) );
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.padding  = CLAY_PADDING_ALL( 25 );
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
@@ -394,7 +371,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0x00, 0x00, 0x00, 0x11 };
             auto borderColor     = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
 
@@ -402,7 +379,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0xf7, 0x76, 0x8e, 0x11 };
             auto borderColor     = Clay_Color{ 0xf7, 0x76, 0x8e, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
 
@@ -410,7 +387,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0x9e, 0xce, 0x6a, 0x11 };
             auto borderColor     = Clay_Color{ 0x9e, 0xce, 0x6a, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
 
@@ -418,7 +395,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0xff, 0x9e, 0x64, 0x11 };
             auto borderColor     = Clay_Color{ 0xff, 0x9e, 0x64, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
 
@@ -426,7 +403,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0xe0, 0xaf, 0x68, 0x11 };
             auto borderColor     = Clay_Color{ 0xe0, 0xaf, 0x68, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
 
@@ -434,7 +411,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0xbb, 0x9a, 0xf7, 0x11 };
             auto borderColor     = Clay_Color{ 0xbb, 0x9a, 0xf7, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
         }
         Clay::CloseElement();
     }
@@ -442,7 +419,7 @@ void RenderMainContents()
 
     Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "row_1" ), 0 ) );
     {
-        auto _layout     = HorizontalLayout();
+        auto _layout     = Clay::HorizontalLayout();
         _layout.padding  = CLAY_PADDING_ALL( 25 );
         _layout.childGap = 5;
         Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
@@ -453,7 +430,7 @@ void RenderMainContents()
         {
             auto backgroundColor = Clay_Color{ 0x00, 0x00, 0x00, 0x11 };
             auto borderColor     = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
-            Box( backgroundColor, borderColor, 10, 2 );
+            Clay::Box( backgroundColor, borderColor, 10, 2 );
             Clay::OpenElement();
             {
                 auto _layout     = Clay_LayoutConfig{};

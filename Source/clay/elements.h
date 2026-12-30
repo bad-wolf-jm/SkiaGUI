@@ -9,6 +9,10 @@ namespace Clay
 {
     void Fill();
 
+    void              Box( Clay_Color backgroundColor, Clay_Color borderColor, float radius, float thickness );
+    Clay_LayoutConfig VerticalLayout();
+    Clay_LayoutConfig HorizontalLayout();
+
     template <typename... _Args>
     Clay_String Format( std::format_string<_Args...> fm, _Args &&...args )
     {
