@@ -6,7 +6,7 @@ add_executable(test_3
 )
 
 target_include_directories(test_3 PUBLIC ../../ThirdParty/skia/src)
-target_link_directories(test_3 PUBLIC ../../ThirdParty/skia/out/Debug)
+target_link_directories(test_3 PUBLIC ../../ThirdParty/skia/out/${CMAKE_BUILD_TYPE})
 
 set(LIBRARIES SkiaGui)
 
