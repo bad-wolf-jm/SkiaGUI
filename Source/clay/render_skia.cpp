@@ -47,8 +47,6 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
         .height = (float)height,
     };
 
-    Clay_BoundingBox scissorBox = fullWindow;
-
     for( int j = 0; j < renderCommands.length; j++ )
     {
         Clay_RenderCommand *renderCommand = Clay_RenderCommandArray_Get( &renderCommands, j );
@@ -134,12 +132,13 @@ void Clay_Skia_Render( SkCanvas *canvas, sk_sp<SkTypeface> typeface, Clay_Render
         }
         case CLAY_RENDER_COMMAND_TYPE_SCISSOR_START:
         {
-            scissorBox = boundingBox;
+            canvas->save();
+            canvas->clipRect( SkRect::MakeXYWH( boundingBox.x, boundingBox.y, boundingBox.width, boundingBox.height ) );
             break;
         }
         case CLAY_RENDER_COMMAND_TYPE_SCISSOR_END:
         {
-            scissorBox = fullWindow;
+            canvas->restore();
             break;
         }
         case CLAY_RENDER_COMMAND_TYPE_IMAGE:

@@ -2,4 +2,4 @@
 
 #include <clay.h>
 
-Clay_RenderCommandArray test_layout();
+Clay_RenderCommandArray test_layout(float dt);

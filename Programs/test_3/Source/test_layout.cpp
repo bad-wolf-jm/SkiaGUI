@@ -1,6 +1,8 @@
 #include "test_layout.h"
 #include "elements.h"
+#include "render_skia.h"
 
+#include <clay.h>
 #include <clay_api.h>
 #include <format>
 
@@ -356,6 +358,21 @@ struct WidgetRenderingData
     uint32_t type;
 };
 
+Clay_TransitionData EnterExitSlideUp( Clay_TransitionData initialState, Clay_TransitionProperty properties )
+{
+    std::cout << "setup transition" << std::endl;
+    Clay_TransitionData targetState = initialState;
+    if( properties & CLAY_TRANSITION_PROPERTY_Y )
+    {
+        targetState.boundingBox.y += 20;
+    }
+    if( properties & CLAY_TRANSITION_PROPERTY_OVERLAY_COLOR )
+    {
+        targetState.overlayColor = (Clay_Color){ 255, 255, 255, 255 };
+    }
+    return targetState;
+}
+
 void RenderMainContents()
 {
     Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "row_0" ), 0 ) );
@@ -417,52 +434,107 @@ void RenderMainContents()
     }
     Clay::CloseElement();
 
-    Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "row_1" ), 0 ) );
+    Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "ContentArea" ), 0 ) );
     {
-        auto _layout     = Clay::HorizontalLayout();
-        _layout.padding  = CLAY_PADDING_ALL( 25 );
-        _layout.childGap = 5;
-        Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+        Clay_LayoutConfig _layout{};
+        _layout.sizing          = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+        _layout.childGap        = 0;
+        _layout.padding         = { 5, 5, 5, 5 };
+        _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
+        _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
 
-        int w = 200;
+        Clay_ElementDeclaration _element{};
+        _element.layout              = _layout;
+        _element.backgroundColor     = TRANSPARENT;
+        Clay::ConfigureOpenElement( _element );
 
+        // Example table
         Clay::OpenElement();
         {
-            auto backgroundColor = Clay_Color{ 0x00, 0x00, 0x00, 0x11 };
-            auto borderColor     = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
-            Clay::Box( backgroundColor, borderColor, 10, 2 );
-            Clay::OpenElement();
+            auto backgroundColor    = Clay_Color{ 0x00, 0x00, 0x00, 0x22 };
+            auto borderColor        = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
+            auto _layout            = Clay_LayoutConfig{};
+            _layout.sizing          = { CLAY_SIZING_FIXED( 550 ), CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = { 2, 2, 2, 2 };
+            _layout.childGap        = 5;
+            _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+            Clay_ElementDeclaration _element{};
+            _element.layout           = _layout;
+            _element.backgroundColor  = backgroundColor;
+            _element.cornerRadius     = Clay_CornerRadius{ 0, 0, 0, 0 };
+            _element.border           = Clay_BorderElementConfig{};
+            _element.border.color     = borderColor;
+            _element.border.width     = Clay_BorderWidth{ 1, 1, 1, 1 };
+            _element.clip.vertical    = true;
+            _element.clip.childOffset = Clay_GetScrollOffset();
+            Clay::ConfigureOpenElement( _element );
+            for( int i = 0; i < 100; i++ )
             {
-                auto _layout     = Clay_LayoutConfig{};
-                _layout.sizing   = { CLAY_SIZING_FIXED( 250 ), CLAY_SIZING_FIXED( 150 ) };
-                _layout.padding  = { 5, 5, 5, 5 };
-                _layout.childGap = 0;
-                Clay_ElementDeclaration _element{};
-                _element.layout            = _layout;
-                _element.backgroundColor   = backgroundColor;
-                _element.cornerRadius      = Clay_CornerRadius{ 0, 0, 0, 0 };
-                _element.border            = Clay_BorderElementConfig{};
-                _element.border.color      = borderColor;
-                _element.border.width      = Clay_BorderWidth{ 0, 0, 0, 0 };
-                _element.custom.customData = nullptr;
-                Clay::ConfigureOpenElement( _element );
+                Clay::Text( FOREGROUND, default_font_size, "{}", i );
             }
-            Clay::CloseElement();
         }
         Clay::CloseElement();
-    }
-    Clay::CloseElement();
 
-    Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "ContentArea" ), 0 ) );
-    Clay_Sizing layoutExpand = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-    Clay::ConfigureOpenElement( Clay_ElementDeclaration{
-        .layout = { .sizing = layoutExpand, .childGap = 0, .layoutDirection = CLAY_TOP_TO_BOTTOM }, .backgroundColor = TRANSPARENT } );
-    {
+        // Example text
+        Clay::OpenElement();
+        {
+            auto backgroundColor = Clay_Color{ 0x00, 0x00, 0x00, 0x22 };
+            auto borderColor     = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
+
+            // clang-format off
+            auto text = CLAY_STRING("The Secret Life of Squirrels: Nature's Clever Acrobats\nSquirrels are often overlooked creatures, dismissed as mere park inhabitants or backyard nuisances. Yet, beneath their fluffy tails and twitching noses lies an intricate world of cunning, agility, and survival tactics that are nothing short of fascinating. As one of the most common mammals in North America, squirrels have adapted to a wide range of environments from bustling urban centers to tranquil forests and have developed a variety of unique behaviors that continue to intrigue scientists and nature enthusiasts alike.\n""\n""Master Tree Climbers\n""At the heart of a squirrel's skill set is its impressive ability to navigate trees with ease. Whether they're darting from branch to branch or leaping across wide gaps, squirrels possess an innate talent for acrobatics. Their powerful hind legs, which are longer than their front legs, give them remarkable jumping power. With a tail that acts as a counterbalance, squirrels can leap distances of up to ten times the length of their body, making them some of the best aerial acrobats in the animal kingdom.\n""But it's not just their agility that makes them exceptional climbers. Squirrels' sharp, curved claws allow them to grip tree bark with precision, while the soft pads on their feet provide traction on slippery surfaces. Their ability to run at high speeds and scale vertical trunks with ease is a testament to the evolutionary adaptations that have made them so successful in their arboreal habitats.\n""\n""Food Hoarders Extraordinaire\n""Squirrels are often seen frantically gathering nuts, seeds, and even fungi in preparation for winter. While this behavior may seem like instinctual hoarding, it is actually a survival strategy that has been honed over millions of years. Known as \"scatter hoarding,\" squirrels store their food in a variety of hidden locations, often burying it deep in the soil or stashing it in hollowed-out tree trunks.\n""Interestingly, squirrels have an incredible memory for the locations of their caches. Research has shown that they can remember thousands of hiding spots, often returning to them months later when food is scarce. However, they don't always recover every stash some forgotten caches eventually sprout into new trees, contributing to forest regeneration. This unintentional role as forest gardeners highlights the ecological importance of squirrels in their ecosystems.\n""\n""The Great Squirrel Debate: Urban vs. Wild\n""While squirrels are most commonly associated with rural or wooded areas, their adaptability has allowed them to thrive in urban environments as well. In cities, squirrels have become adept at finding food sources in places like parks, streets, and even garbage cans. However, their urban counterparts face unique challenges, including traffic, predators, and the lack of natural shelters. Despite these obstacles, squirrels in urban areas are often observed using human infrastructure such as buildings, bridges, and power lines as highways for their acrobatic escapades.\n""There is, however, a growing concern regarding the impact of urban life on squirrel populations. Pollution, deforestation, and the loss of natural habitats are making it more difficult for squirrels to find adequate food and shelter. As a result, conservationists are focusing on creating squirrel-friendly spaces within cities, with the goal of ensuring these resourceful creatures continue to thrive in both rural and urban landscapes.\n""\n""A Symbol of Resilience\n""In many cultures, squirrels are symbols of resourcefulness, adaptability, and preparation. Their ability to thrive in a variety of environments while navigating challenges with agility and grace serves as a reminder of the resilience inherent in nature. Whether you encounter them in a quiet forest, a city park, or your own backyard, squirrels are creatures that never fail to amaze with their endless energy and ingenuity.\n""In the end, squirrels may be small, but they are mighty in their ability to survive and thrive in a world that is constantly changing. So next time you spot one hopping across a branch or darting across your lawn, take a moment to appreciate the remarkable acrobat at work a true marvel of the natural world.\n");
+            // clang-format on
+
+            auto _layout            = Clay_LayoutConfig{};
+            _layout.sizing          = { CLAY_SIZING_FIXED( 650 ), CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = { 5, 5, 5, 5 };
+            _layout.childGap        = 5;
+            _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+            Clay_ElementDeclaration _element{};
+            _element.layout           = _layout;
+            _element.backgroundColor  = backgroundColor;
+            _element.cornerRadius     = Clay_CornerRadius{ 0, 0, 0, 0 };
+            _element.clip.vertical    = true;
+            _element.clip.childOffset = Clay_GetScrollOffset();
+            _element.border           = Clay_BorderElementConfig{};
+            _element.border.color     = borderColor;
+            _element.border.width     = Clay_BorderWidth{ 1, 1, 1, 1 };
+            Clay::ConfigureOpenElement( _element );
+
+            Clay::OpenTextElement( text, { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
+
+        // // Example floating element
+        // Clay::OpenElementWithId( Clay__HashString( CLAY_STRING( "FOOBAR" ), 0 ) );
+        // {
+        //     auto backgroundColor = Clay_Color{ 0xFF, 0x00, 0x00, 0x88 };
+        //     auto borderColor     = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
+        //
+        //     auto _layout            = Clay_LayoutConfig{};
+        //     _layout.sizing          = { CLAY_SIZING_FIXED( 650 ), CLAY_SIZING_FIXED( 300 ) };
+        //     _layout.padding         = { 5, 5, 5, 5 };
+        //     _layout.childGap        = 5;
+        //     _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+        //     Clay_ElementDeclaration _element{};
+        //     _element.layout            = _layout;
+        //     _element.backgroundColor   = backgroundColor;
+        //     _element.cornerRadius      = Clay_CornerRadius{ 0, 0, 0, 0 };
+        //     _element.clip.vertical     = true;
+        //     _element.clip.childOffset  = Clay_GetScrollOffset();
+        //     _element.border            = Clay_BorderElementConfig{};
+        //     _element.border.color      = borderColor;
+        //     _element.border.width      = Clay_BorderWidth{ 1, 1, 1, 1 };
+        //     _element.floating.attachTo = CLAY_ATTACH_TO_ROOT;
+        //     _element.floating.offset   = { 10.0, 10.0 };
+        //     Clay::ConfigureOpenElement( _element );
+        // }
+        // Clay::CloseElement();
     }
     Clay::CloseElement();
 }
 
-Clay_RenderCommandArray test_layout()
+Clay_RenderCommandArray test_layout( float dt )
 {
     Clay::BeginLayout();
 
@@ -525,5 +597,5 @@ Clay_RenderCommandArray test_layout()
     }
     Clay::CloseElement();
 
-    return Clay::EndLayout( 0 );
+    return Clay::EndLayout( dt );
 }

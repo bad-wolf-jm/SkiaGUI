@@ -143,7 +143,7 @@ int main()
         Clay_SetPointerState( Clay_Vector2{ .x = (float)xpos, .y = (float)ypos }, isMouseDown );
         Clay_UpdateScrollContainers( true, scrollDelta, g_deltaTime );
 
-        Clay_RenderCommandArray renderCommands = test_layout();
+        Clay_RenderCommandArray renderCommands = test_layout(g_deltaTime);
 
         SkCanvas *canvas = surface->getCanvas();
         canvas->clear( SK_ColorWHITE );
