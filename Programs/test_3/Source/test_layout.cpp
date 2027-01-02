@@ -438,14 +438,14 @@ void RenderMainContents()
     {
         Clay_LayoutConfig _layout{};
         _layout.sizing          = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
-        _layout.childGap        = 0;
+        _layout.childGap        = 10;
         _layout.padding         = { 5, 5, 5, 5 };
         _layout.layoutDirection = CLAY_LEFT_TO_RIGHT;
         _layout.childAlignment  = { .x = CLAY_ALIGN_X_LEFT, .y = CLAY_ALIGN_Y_CENTER };
 
         Clay_ElementDeclaration _element{};
-        _element.layout              = _layout;
-        _element.backgroundColor     = TRANSPARENT;
+        _element.layout          = _layout;
+        _element.backgroundColor = TRANSPARENT;
         Clay::ConfigureOpenElement( _element );
 
         // Example table
@@ -502,6 +502,290 @@ void RenderMainContents()
             Clay::ConfigureOpenElement( _element );
 
             Clay::OpenTextElement( text, { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+        }
+        Clay::CloseElement();
+
+        // Example Basic Widgets
+        Clay::OpenElement();
+        {
+            auto backgroundColor    = Clay_Color{ 0x00, 0x00, 0x00, 0x22 };
+            auto borderColor        = Clay_Color{ 0x44, 0x44, 0x44, 0xFF };
+            auto _layout            = Clay_LayoutConfig{};
+            _layout.sizing          = { CLAY_SIZING_FIXED( 550 ), CLAY_SIZING_GROW( 0 ) };
+            _layout.padding         = { 10, 10, 10, 10 };
+            _layout.childGap        = 15;
+            _layout.layoutDirection = CLAY_TOP_TO_BOTTOM;
+            Clay_ElementDeclaration _element{};
+            _element.layout           = _layout;
+            _element.backgroundColor  = backgroundColor;
+            _element.cornerRadius     = Clay_CornerRadius{ 0, 0, 0, 0 };
+            _element.border           = Clay_BorderElementConfig{};
+            _element.border.color     = borderColor;
+            _element.border.width     = Clay_BorderWidth{ 1, 1, 1, 1 };
+            _element.clip.vertical    = true;
+            _element.clip.childOffset = Clay_GetScrollOffset();
+            Clay::ConfigureOpenElement( _element );
+
+            // Progress bar
+            Clay::OpenElement();
+            {
+                auto _layout           = Clay::HorizontalLayout();
+                _layout.sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_FIXED( 10 ) };
+                _layout.padding        = CLAY_PADDING_ALL( 0 );
+                _layout.childGap       = 0;
+                _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+                Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+
+                auto borderThickness = 2;
+                auto backgroundColor = Clay_Color{ 0x00, 0x00, 0x00, 0x00 };
+                auto borderColor     = Clay_Color{ 0xa9, 0xb1, 0xd6, 0xFF };
+                auto fillColor       = Clay_Color{ 0x9d, 0x7c, 0xd8, 0xFF };
+
+                float minValue = 0.0f;
+                float maxValue = 100.0f;
+                float value    = 100.0f;
+                value          = std::clamp( value, minValue, maxValue );
+                if( value == minValue )
+                {
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_GROW( 0 ), CLAY_SIZING_GROW( 0 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        _element.border          = Clay_BorderElementConfig{};
+                        _element.border.color    = borderColor;
+                        uint16_t th              = static_cast<uint16_t>( borderThickness );
+                        _element.border.width    = Clay_BorderWidth{ th, th, th, th };
+                        Clay::ConfigureOpenElement( _element );
+                    }
+                    Clay::CloseElement();
+                }
+                else if( value == maxValue )
+                {
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_GROW( 0 ), CLAY_SIZING_GROW( 0 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = fillColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        _element.border          = Clay_BorderElementConfig{};
+                        _element.border.color    = borderColor;
+                        uint16_t th              = static_cast<uint16_t>( borderThickness );
+                        _element.border.width    = Clay_BorderWidth{ th, th, th, th };
+                        Clay::ConfigureOpenElement( _element );
+                    }
+                    Clay::CloseElement();
+                }
+                else
+                {
+                    Clay::OpenElement();
+                    {
+                        auto _layout       = Clay_LayoutConfig{};
+                        auto width         = Clay_SizingAxis{};
+                        width.type         = CLAY__SIZING_TYPE_PERCENT;
+                        width.size.percent = static_cast<float>( value - minValue ) / static_cast<float>( maxValue - minValue );
+                        _layout.sizing     = { width, CLAY_SIZING_GROW( 0 ) };
+                        _layout.padding    = { 0, 0, 0, 0 };
+                        _layout.childGap   = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = fillColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 0, 5, 0 };
+                        _element.border          = Clay_BorderElementConfig{};
+                        _element.border.color    = borderColor;
+                        uint16_t th              = static_cast<uint16_t>( borderThickness );
+                        _element.border.width    = Clay_BorderWidth{ th, 0, th, th };
+                        Clay::ConfigureOpenElement( _element );
+                    }
+                    Clay::CloseElement();
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_GROW( 0 ), CLAY_SIZING_GROW( 0 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 0, 5, 0, 5 };
+                        _element.border          = Clay_BorderElementConfig{};
+                        _element.border.color    = borderColor;
+                        uint16_t th              = static_cast<uint16_t>( borderThickness );
+                        _element.border.width    = Clay_BorderWidth{ 0, th, th, th };
+                        Clay::ConfigureOpenElement( _element );
+                    }
+                    Clay::CloseElement();
+                }
+            }
+            Clay::CloseElement();
+
+            // Simple button
+            Clay::OpenElement();
+            {
+                auto _layout     = Clay::HorizontalLayout();
+                _layout.childGap = 5;
+                Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+
+                Clay::OpenElement();
+                {
+                    auto backgroundColor      = Clay_Color{ 0x24, 0x28, 0x3b, 0xFF };
+                    auto backgroundColorHover = Clay_Color{ 0x34, 0x38, 0x4b, 0xFF };
+
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_FIXED( 150 ), CLAY_SIZING_FIXED( 35 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = Clay_Hovered() ? backgroundColorHover : backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        Clay::ConfigureOpenElement( _element );
+
+                        Clay::OpenElement();
+                        {
+                            auto _layout           = Clay::HorizontalLayout();
+                            _layout.sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+                            _layout.padding        = CLAY_PADDING_ALL( 10 );
+                            _layout.childGap       = 8;
+                            _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+                            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+                            Clay::OpenTextElement( CLAY_STRING( "Normal button" ),
+                                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+                        }
+                        Clay::CloseElement();
+                    }
+                    Clay::CloseElement();
+                }
+                Clay::CloseElement();
+
+                Clay::OpenElement();
+                {
+                    auto backgroundColor      = Clay_Color{ 0x3e, 0x7e, 0x0a, 0xFF };
+                    auto backgroundColorHover = Clay_Color{ 0x4e, 0x8e, 0x1a, 0xFF };
+
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_FIXED( 150 ), CLAY_SIZING_FIXED( 35 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = Clay_Hovered() ? backgroundColorHover : backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        Clay::ConfigureOpenElement( _element );
+
+                        Clay::OpenElement();
+                        {
+                            auto _layout           = Clay::HorizontalLayout();
+                            _layout.sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+                            _layout.padding        = CLAY_PADDING_ALL( 10 );
+                            _layout.childGap       = 8;
+                            _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+                            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+                            Clay::OpenTextElement( CLAY_STRING( "Ok button" ),
+                                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+                        }
+                        Clay::CloseElement();
+                    }
+                    Clay::CloseElement();
+                }
+                Clay::CloseElement();
+
+                Clay::OpenElement();
+                {
+                    auto backgroundColor      = Clay_Color{ 0xb7, 0x36, 0x4e, 0xFF };
+                    auto backgroundColorHover = Clay_Color{ 0xcf, 0x46, 0x5e, 0xFF };
+
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_FIXED( 150 ), CLAY_SIZING_FIXED( 35 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = Clay_Hovered() ? backgroundColorHover : backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        Clay::ConfigureOpenElement( _element );
+
+                        Clay::OpenElement();
+                        {
+                            auto _layout           = Clay::HorizontalLayout();
+                            _layout.sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+                            _layout.padding        = CLAY_PADDING_ALL( 10 );
+                            _layout.childGap       = 8;
+                            _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+                            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+                            Clay::OpenTextElement( CLAY_STRING( "Cancel button" ),
+                                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+                        }
+                        Clay::CloseElement();
+                    }
+                    Clay::CloseElement();
+                }
+                Clay::CloseElement();
+            }
+            Clay::CloseElement();
+
+            // Labels
+            Clay::OpenElement();
+            {
+                auto _layout     = Clay::HorizontalLayout();
+                _layout.childGap = 5;
+                Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+
+                Clay::OpenElement();
+                {
+                    float thickness       = 2.0f;
+                    auto  backgroundColor = Clay_Color{ 0xc0, 0xca, 0xf5, 0x22 };
+                    auto  borderColor     = Clay_Color{ 0x90, 0x9a, 0xc5, 0xFF };
+
+                    Clay::OpenElement();
+                    {
+                        auto _layout     = Clay_LayoutConfig{};
+                        _layout.sizing   = { CLAY_SIZING_FIXED( 150 ), CLAY_SIZING_FIXED( 35 ) };
+                        _layout.padding  = { 0, 0, 0, 0 };
+                        _layout.childGap = 0;
+                        Clay_ElementDeclaration _element{};
+                        _element.layout          = _layout;
+                        _element.backgroundColor = backgroundColor;
+                        _element.cornerRadius    = Clay_CornerRadius{ 5, 5, 5, 5 };
+                        _element.border          = Clay_BorderElementConfig{};
+                        _element.border.color    = borderColor;
+                        uint16_t th              = static_cast<uint16_t>( thickness );
+                        _element.border.width    = Clay_BorderWidth{ th, th, th, th };
+                        Clay::ConfigureOpenElement( _element );
+
+                        Clay::OpenElement();
+                        {
+                            auto _layout           = Clay::HorizontalLayout();
+                            _layout.sizing         = { .width = CLAY_SIZING_GROW( 0 ), .height = CLAY_SIZING_GROW( 0 ) };
+                            _layout.padding        = CLAY_PADDING_ALL( 10 );
+                            _layout.childGap       = 8;
+                            _layout.childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER };
+                            Clay::ConfigureOpenElement( { .layout = _layout, .backgroundColor = Clay_Color{ 0, 0, 0, 0 } } );
+                            Clay::OpenTextElement( CLAY_STRING( "Normal tag" ),
+                                                   { .textColor = FOREGROUND, .fontId = 0, .fontSize = default_font_size } );
+                        }
+                        Clay::CloseElement();
+                    }
+                    Clay::CloseElement();
+                }
+                Clay::CloseElement();
+            }
+            Clay::CloseElement();
         }
         Clay::CloseElement();
 
